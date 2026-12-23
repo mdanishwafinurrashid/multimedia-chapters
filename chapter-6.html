@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="sticker">
+  <title>Chapter 6: Audio in Multimedia</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #fef7ff;
+      --surface-container-low: #ffffff;
+      --surface-container: #f8eef8;
+      --surface-container-high: #f2e8f2;
+
+      /* Ink */
+      --on-surface: #2e1a28;
+      --on-surface-variant: #604868;
+
+      /* Rules */
+      --outline: #907898;
+      --outline-variant: #dcc8e0;
+
+      /* Accents */
+      --primary: #c2207f;
+      --on-primary: #ffffff;
+      --primary-container: #f080c0;
+      --primary-soft: #fde8f4;
+      --on-primary-container: #2e1a28;
+      --secondary: #7c52aa;
+      --secondary-soft: #efe7f8;
+      --tertiary: #0096cc;
+      --tertiary-soft: #dff4fc;
+      --error: #c53030;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #c2207f;
+      --data-2: #7c52aa;
+      --data-3: #0096cc;
+      --data-4: #d96a00;
+      --data-4-soft: #fff0e0;
+      --data-context: #c8b8d0;
+
+      /* Semantic */
+      --positive: #15803d;
+      --positive-soft: #dcfce7;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+
+      /* Focus */
+      --focus: var(--primary);
+
+      /* Fonts */
+      --font-headline: 'DM Sans', system-ui, -apple-system, sans-serif;
+      --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+      --font-label: 'DM Sans', system-ui, -apple-system, sans-serif;
+
+      /* Shape */
+      --rounded: 1rem;
+      --rounded-lg: 1.75rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --shadow-pink: 0 4px 16px rgb(224 64 160 / 0.18);
+      --shadow-pink-deep: 0 10px 28px rgb(224 64 160 / 0.30);
+      --shadow-grape: 0 4px 16px rgb(124 82 170 / 0.18);
+      --shadow-grape-deep: 0 10px 26px rgb(124 82 170 / 0.28);
+      --shadow-sky: 0 4px 16px rgb(0 150 204 / 0.18);
+      --shadow-sky-deep: 0 10px 26px rgb(0 150 204 / 0.28);
+      --pop-scale: scale(1.03);
+      --lift: translateY(-3px);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      /* Type scale */
+      --display-size: clamp(2.35rem, 1.4rem + 3.2vw, 3.85rem);
+      --headline-size: clamp(1.45rem, 1.15rem + 1.25vw, 2.05rem);
+      --subhead-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.25rem);
+      --body-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.03rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.25rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 380ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header { position: static !important; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Desktop presentation shell */
+    .deck-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      height: 100vh;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-xl);
+      gap: var(--space-md);
+    }
+
+    .deck-shell * { min-width: 0; }
+
+    /* Top bar: ultra-clean, zero clutter */
+    .deck-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-shrink: 0;
+      padding: var(--space-xs) var(--space-xs);
+    }
+
+    .deck-brand {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .slide-counter {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      box-shadow: var(--shadow-grape);
+    }
+
+    /* Slide viewport */
+    .slide-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-xl) var(--space-2xl);
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: var(--space-lg);
+      overflow-y: auto;
+      animation: slideEnter var(--dur-long) var(--ease-out);
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide-tint-sky { box-shadow: var(--shadow-sky); }
+    .slide-tint-grape { box-shadow: var(--shadow-grape); }
+
+    @keyframes slideEnter {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Slide header */
+    .slide-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-shrink: 0;
+    }
+
+    .slide-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .slide-title em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    .display-title {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .display-title em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    .slide-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: var(--space-lg);
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .grid-2-asym {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+      gap: var(--space-xl);
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+      align-items: stretch;
+    }
+
+    /* Cards inside slides */
+    .card {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .card-white {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-pink);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .card-white.tint-sky { box-shadow: var(--shadow-sky); }
+    .card-white.tint-grape { box-shadow: var(--shadow-grape); }
+
+    .card-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .card-text {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      line-height: 1.5;
+    }
+
+    .card-text strong {
+      color: var(--on-surface);
+      font-weight: 700;
+    }
+
+    .label-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Pills, badges, buttons */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      width: fit-content;
+    }
+
+    .badge-pink {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .badge-grape {
+      background: var(--secondary-soft);
+      color: var(--secondary);
+    }
+
+    .badge-sky {
+      background: var(--tertiary);
+      color: var(--on-surface);
+    }
+
+    .badge-amber {
+      background: var(--data-4-soft);
+      color: var(--on-surface);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: none;
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+      text-decoration: none;
+      line-height: 1.2;
+    }
+
+    .btn:hover:not(:disabled) { transform: var(--pop-scale); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: var(--shadow-pink-deep);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-grape);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      box-shadow: var(--shadow-grape-deep);
+    }
+
+    .btn-surface {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--shadow-grape);
+    }
+    .btn-surface:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+
+    /* Interactive selectable cards & chips */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .chip-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .chip-btn:hover {
+      transform: var(--pop-scale);
+      background: var(--surface-container);
+    }
+
+    .chip-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .chip-btn.is-active-grape {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+      box-shadow: var(--shadow-grape);
+    }
+
+    .select-card {
+      text-align: left;
+      border: 2px solid transparent;
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      font-family: inherit;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .select-card:hover {
+      transform: var(--lift);
+      background: var(--surface-container-high);
+    }
+
+    .select-card.is-selected {
+      background: var(--surface-container-low);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .select-card.is-selected-grape {
+      background: var(--surface-container-low);
+      border-color: var(--secondary);
+      box-shadow: var(--shadow-grape);
+    }
+
+    /* Hero slide 1 layout */
+    .cover-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+      gap: var(--space-2xl);
+      align-items: center;
+    }
+
+    .cover-lead {
+      font-size: clamp(1.05rem, 1rem + 0.35vw, 1.25rem);
+      color: var(--on-surface-variant);
+      max-width: 50ch;
+      margin: var(--space-md) 0 var(--space-lg) 0;
+      line-height: 1.6;
+    }
+
+    .cover-pillars {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .pillar-pill {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded);
+    }
+
+    .pillar-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--rounded-full);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-pink { background: var(--primary); color: var(--on-primary); }
+    .icon-grape { background: var(--secondary); color: var(--on-primary); }
+    .icon-sky { background: var(--tertiary); color: var(--on-surface); }
+
+    /* Definition callout */
+    .definition-box {
+      background: var(--primary-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-lg) var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .definition-quote {
+      font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    /* Interactive demo strip */
+    .demo-strip {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-lg);
+      flex-wrap: wrap;
+    }
+
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: var(--space-xs);
+      height: 36px;
+      padding: 0 var(--space-sm);
+    }
+
+    .eq-bar {
+      width: 8px;
+      border-radius: var(--rounded-full);
+      background: var(--data-1);
+      transition: height var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+
+    /* Visual stage inside cards */
+    .viz-panel {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .viz-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Table styling (Sticker style: pale row fill, no vertical borders) */
+    .comp-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 var(--space-xs);
+      font-size: 0.93rem;
+    }
+
+    .comp-table th {
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      background: var(--surface-container);
+    }
+
+    .comp-table th:first-child { border-radius: var(--rounded) 0 0 var(--rounded); }
+    .comp-table th:last-child { border-radius: 0 var(--rounded) var(--rounded) 0; }
+
+    .comp-table td {
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    .comp-table tr:nth-child(even) td {
+      background: var(--surface-container);
+    }
+
+    .comp-table td:first-child {
+      font-weight: 700;
+      border-radius: var(--rounded) 0 0 var(--rounded);
+      color: var(--primary);
+      width: 22%;
+    }
+
+    .comp-table td:last-child {
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+    }
+
+    /* Lollipop bars for compression */
+    .lollipop-track {
+      height: 14px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .lollipop-fill {
+      height: 100%;
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    .fill-pink { background: var(--data-1); }
+    .fill-grape { background: var(--data-2); }
+    .fill-sky { background: var(--data-3); }
+
+    /* Clean bullet list */
+    .clean-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      color: var(--on-surface-variant);
+    }
+
+    .clean-list li strong {
+      color: var(--on-surface);
+    }
+
+    /* Production stepper connector */
+    .stage-pill-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 800;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .select-card.is-selected .stage-pill-num {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Bottom navigation bar */
+    .deck-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-shrink: 0;
+      padding: var(--space-xs) 0;
+    }
+
+    .slide-dots {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .dot-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      border: 2px solid transparent;
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      box-shadow: var(--shadow-grape);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-short) var(--ease-out),
+                  color var(--dur-short) var(--ease-out);
+    }
+
+    .dot-btn:hover {
+      transform: var(--pop-scale);
+      color: var(--on-surface);
+    }
+
+    .dot-btn.is-current {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+      transform: var(--pop-scale);
+    }
+
+    /* Touch & mobile responsiveness */
+    @media (max-width: 960px) {
+      .deck-shell {
+        height: auto;
+        min-height: 100vh;
+        padding: var(--space-md);
+      }
+      .slide {
+        padding: var(--space-lg);
+      }
+      .cover-layout,
+      .grid-2,
+      .grid-2-asym,
+      .grid-3,
+      .grid-4 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .deck-shell {
+        padding: var(--space-sm);
+        gap: var(--space-sm);
+      }
+      .slide {
+        padding: var(--space-md);
+        border-radius: var(--rounded);
+      }
+      .deck-footer {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .dot-btn {
+        min-width: 44px;
+        min-height: 44px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-shell">
+    <header class="deck-header">
+      <div class="deck-brand">Chapter 6 &middot; Audio in Multimedia</div>
+      <div class="slide-counter" id="slide-counter" aria-live="polite">Slide 1 / 11</div>
+    </header>
+
+    <main class="slide-stage">
+
+      <!-- SLIDE 1: INTRO / COVER -->
+      <section class="slide active" data-slide="0" aria-label="Chapter 6: Audio in Multimedia">
+        <div class="slide-body">
+          <div class="cover-layout">
+            <div>
+              <span class="badge badge-pink">Topic 6 Presentation</span>
+              <h1 class="display-title" style="margin-top: var(--space-md);">Chapter 6: <em>Audio</em> in Multimedia</h1>
+              <p class="cover-lead">
+                Explore how sound brings digital experiences to life — from human speech and expressive music to digital sampling, MIDI sequencing, file compression, and studio production workflows.
+              </p>
+              <div class="chip-row">
+                <button type="button" class="btn btn-primary" onclick="goToSlide(1)">
+                  Start Presentation
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </button>
+                <span class="label-kicker" style="padding-left: var(--space-sm);">Use Left / Right arrows to navigate</span>
+              </div>
+            </div>
+
+            <div class="cover-pillars">
+              <div class="pillar-pill">
+                <div class="pillar-icon icon-pink" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                </div>
+                <div>
+                  <h2 class="card-title" style="font-size: 1.05rem;">Speech &amp; Narration</h2>
+                  <p class="card-text">Guides learners and delivers direct spoken context.</p>
+                </div>
+              </div>
+
+              <div class="pillar-pill">
+                <div class="pillar-icon icon-grape" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                </div>
+                <div>
+                  <h2 class="card-title" style="font-size: 1.05rem;">Music &amp; Score</h2>
+                  <p class="card-text">Shapes emotional tone, pacing, and atmosphere.</p>
+                </div>
+              </div>
+
+              <div class="pillar-pill">
+                <div class="pillar-icon icon-sky" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                </div>
+                <div>
+                  <h2 class="card-title" style="font-size: 1.05rem;">Sound Effects (SFX)</h2>
+                  <p class="card-text">Provides instant feedback and physical realism.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: DEFINITION OF AUDIO IN MULTIMEDIA -->
+      <section class="slide slide-tint-grape" data-slide="1" aria-label="Definition of Audio in Multimedia">
+        <div class="slide-head">
+          <h2 class="slide-title">Definition of <em>Audio</em> in Multimedia</h2>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2-asym">
+            <div class="definition-box">
+              <span class="badge badge-pink">Core Definition</span>
+              <p class="definition-quote">
+                Audio in multimedia is digitized, computer-controlled sound integrated with text, graphics, animation, and video to communicate meaning, emotion, and interactivity.
+              </p>
+              <p class="card-text">
+                Unlike passive background radio, multimedia audio is synchronized to screen events, triggered by user interactions, and mixed across three primary functional roles.
+              </p>
+              <div style="margin-top: auto;">
+                <span class="label-kicker" id="role-status">Select a role card on the right to inspect &amp; hear a sample</span>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+              <button type="button" class="select-card is-selected" id="role-btn-speech" onclick="selectAudioRole('speech')">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                  <h3 class="card-title">1. Speech &amp; Narration</h3>
+                  <span class="badge badge-pink">Informational</span>
+                </div>
+                <p class="card-text">Voiceovers, dialogue, and spoken instructions that explain visuals without overloading the screen with text.</p>
+              </button>
+
+              <button type="button" class="select-card" id="role-btn-music" onclick="selectAudioRole('music')">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                  <h3 class="card-title">2. Music</h3>
+                  <span class="badge badge-grape">Atmospheric</span>
+                </div>
+                <p class="card-text">Background scores, jingles, and themes that establish mood, pacing, and emotional continuity across scenes.</p>
+              </button>
+
+              <button type="button" class="select-card" id="role-btn-sfx" onclick="selectAudioRole('sfx')">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                  <h3 class="card-title">3. Sound Effects (SFX)</h3>
+                  <span class="badge badge-sky">Interactive</span>
+                </div>
+                <p class="card-text">Short auditory cues such as button clicks, alerts, footsteps, and transitions that reinforce on-screen actions.</p>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: 6.1 POWER OF SOUND IN MULTIMEDIA -->
+      <section class="slide slide-tint-sky" data-slide="2" aria-label="6.1 Power of Sound in Multimedia">
+        <div class="slide-head">
+          <h2 class="slide-title">6.1 Power of <em>Sound</em> in Multimedia</h2>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card">
+              <span class="badge badge-pink">01 &middot; Emotion</span>
+              <h3 class="card-title">Sets Mood &amp; Atmosphere</h3>
+              <p class="card-text">A calm melody relaxes the viewer, while rhythmic percussion builds urgency—transforming how identical visuals feel.</p>
+            </div>
+
+            <div class="card">
+              <span class="badge badge-grape">02 &middot; Feedback</span>
+              <h3 class="card-title">Reinforces Visual Actions</h3>
+              <p class="card-text">Subtle chimes, clicks, and confirmation tones assure users that an action succeeded without forcing them to read a notice.</p>
+            </div>
+
+            <div class="card">
+              <span class="badge badge-sky">03 &middot; Clarity</span>
+              <h3 class="card-title">Delivers Information Efficiently</h3>
+              <p class="card-text">Spoken narration explains charts, steps, or animations while the user keeps their eyes focused on the visual workspace.</p>
+            </div>
+
+            <div class="card">
+              <span class="badge badge-amber">04 &middot; Recall</span>
+              <h3 class="card-title">Captures Attention &amp; Memory</h3>
+              <p class="card-text">Pairing auditory cues with visual content engages two sensory channels at once, improving focus and long-term retention.</p>
+            </div>
+          </div>
+
+          <div class="demo-strip">
+            <div>
+              <p class="label-kicker">Interactive Mood Preview</p>
+              <p class="card-text" id="mood-caption" style="font-weight: 700; color: var(--on-surface);">Click a mood to hear how sound changes scene perception.</p>
+            </div>
+
+            <div class="chip-row">
+              <button type="button" class="chip-btn" id="mood-calm" onclick="playMoodPreview('calm')">Calm Ambient</button>
+              <button type="button" class="chip-btn" id="mood-upbeat" onclick="playMoodPreview('upbeat')">Upbeat Pop</button>
+              <button type="button" class="chip-btn" id="mood-alert" onclick="playMoodPreview('alert')">Alert Cue</button>
+              <div class="eq-bars" id="mood-eq" aria-hidden="true">
+                <div class="eq-bar" style="height: 12px;"></div>
+                <div class="eq-bar" style="height: 22px; background: var(--data-2);"></div>
+                <div class="eq-bar" style="height: 16px; background: var(--data-3);"></div>
+                <div class="eq-bar" style="height: 26px;"></div>
+                <div class="eq-bar" style="height: 14px; background: var(--data-2);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: 6.2 DIGITAL AUDIO CONCEPTS: SAMPLING RATE -->
+      <section class="slide" data-slide="3" aria-label="6.2 Digital Audio Concepts: Sampling Rate">
+        <div class="slide-head">
+          <h2 class="slide-title" style="margin: 0;">6.2 Digital Audio Concepts: <em>Sampling Rate</em></h2>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2-asym">
+            <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+              <div class="card">
+                <h3 class="card-title">What Is Sampling Rate?</h3>
+                <p class="card-text">
+                  Sound begins as a continuous analog wave. Every fraction of a second, a snapshot (sample) of the wave is captured and stored as digital bits and bytes. <strong>Sampling rate</strong> describes how often those samples are taken.
+                </p>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+                <p class="label-kicker">Standard Multimedia Frequencies</p>
+                <button type="button" class="select-card is-selected" id="rate-44" onclick="setSamplingRate(44)">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <strong style="color: var(--on-surface);">44.1 kHz &mdash; CD Quality</strong>
+                    <span class="badge badge-pink">Highest Detail</span>
+                  </div>
+                  <p class="card-text">Captures crisp high frequencies and full musical richness.</p>
+                </button>
+
+                <button type="button" class="select-card" id="rate-22" onclick="setSamplingRate(22)">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <strong style="color: var(--on-surface);">22.05 kHz &mdash; Medium Rate</strong>
+                    <span class="badge badge-grape">Balanced</span>
+                  </div>
+                  <p class="card-text">Commonly used for speech, narration, and lightweight web audio.</p>
+                </button>
+
+                <button type="button" class="select-card" id="rate-11" onclick="setSamplingRate(11)">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <strong style="color: var(--on-surface);">11.025 kHz &mdash; Low Rate</strong>
+                    <span class="badge badge-sky">Compact</span>
+                  </div>
+                  <p class="card-text">Fewer snapshots produce a softer, muffled sound suitable only for basic voice.</p>
+                </button>
+              </div>
+            </div>
+
+            <div class="viz-panel" style="justify-content: space-between;">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+                <div>
+                  <p class="label-kicker">Conceptual Waveform Capture</p>
+                  <h3 class="card-title" id="rate-viz-title">44.1 kHz: Dense snapshots match the smooth wave</h3>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="playSamplingDemo()">
+                  Hear Quality
+                </button>
+              </div>
+
+              <svg class="viz-svg" id="sampling-svg" viewBox="0 0 540 240" role="img" aria-label="Sampling rate waveform comparison">
+                <line x1="20" y1="120" x2="520" y2="120" stroke="var(--outline-variant)" stroke-width="2" stroke-dasharray="6 6" />
+                <path id="analog-wave-path" d="" fill="none" stroke="var(--data-context)" stroke-width="3" stroke-linecap="round" />
+                <path id="digital-step-path" d="" fill="none" stroke="var(--data-3)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+                <g id="sample-dots-group"></g>
+              </svg>
+
+              <div class="chip-row" style="justify-content: space-between;">
+                <span class="card-text" style="font-size: 0.85rem;">
+                  <strong style="color: var(--on-surface-variant);">Gray curve:</strong> Analog wave &nbsp;&bull;&nbsp;
+                  <strong style="color: var(--primary);">Pink dots:</strong> Samples taken &nbsp;&bull;&nbsp;
+                  <strong style="color: var(--on-surface);">Blue path:</strong> Reconstructed signal
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: 6.2 DIGITAL AUDIO CONCEPTS: BIT DEPTH & CHANNELS -->
+      <section class="slide slide-tint-grape" data-slide="4" aria-label="6.2 Digital Audio Concepts: Bit Depth &amp; Channels">
+        <div class="slide-head">
+          <h2 class="slide-title">6.2 Digital Audio Concepts: <em>Bit Depth</em> &amp; Channels</h2>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <!-- Bit Depth card -->
+            <div class="card-white tint-pink" style="justify-content: space-between;">
+              <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                  <span class="badge badge-pink">Sampling Size (Quantization)</span>
+                  <div class="chip-row">
+                    <button type="button" class="chip-btn" id="bit-8" onclick="setBitDepth(8)">8-bit</button>
+                    <button type="button" class="chip-btn is-active" id="bit-16" onclick="setBitDepth(16)">16-bit</button>
+                  </div>
+                </div>
+                <h3 class="card-title">Bit Depth</h3>
+                <p class="card-text">
+                  Bit depth is the <strong>amount of information stored about each sample</strong>. Higher bit depth provides finer amplitude levels, smoother quiet-to-loud transitions, and lower background hiss.
+                </p>
+              </div>
+
+              <div class="viz-panel">
+                <svg class="viz-svg" id="bitdepth-svg" viewBox="0 0 440 165" role="img" aria-label="Bit depth quantization levels"></svg>
+                <p class="card-text" id="bit-caption" style="font-size: 0.88rem; font-weight: 600; color: var(--on-surface);">
+                  16-bit (CD Standard): Thousands of fine vertical steps capture subtle details cleanly.
+                </p>
+              </div>
+            </div>
+
+            <!-- Channels card -->
+            <div class="card-white tint-sky" style="justify-content: space-between;">
+              <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                  <span class="badge badge-sky">Audio Channels</span>
+                  <div class="chip-row">
+                    <button type="button" class="chip-btn" id="ch-mono" onclick="setChannelMode('mono')">Mono</button>
+                    <button type="button" class="chip-btn is-active-grape" id="ch-stereo" onclick="setChannelMode('stereo')">Stereo</button>
+                  </div>
+                </div>
+                <h3 class="card-title">Mono vs. Stereo</h3>
+                <p class="card-text">
+                  Channels determine how many independent audio streams are recorded and played back across speakers.
+                </p>
+              </div>
+
+              <div class="viz-panel" id="channel-panel">
+                <svg class="viz-svg" id="channel-svg" viewBox="0 0 440 135" role="img" aria-label="Mono versus Stereo speaker routing"></svg>
+                <p class="card-text" id="channel-caption" style="font-size: 0.88rem; font-weight: 600; color: var(--on-surface);">
+                  Stereo (2 Channels): Separate Left and Right streams create spaciousness and directional width for music and video.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: 6.3 MIDI VS. DIGITAL AUDIO: CORE CONCEPTS -->
+      <section class="slide slide-tint-sky" data-slide="5" aria-label="6.3 MIDI vs. Digital Audio: Core Concepts">
+        <div class="slide-head">
+          <h2 class="slide-title">6.3 <em>MIDI</em> vs. Digital Audio: Core Concepts</h2>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card">
+              <span class="badge badge-pink">Recorded Waveform</span>
+              <h3 class="card-title">Digital Audio</h3>
+              <p class="card-text">
+                Stores an actual digital recording of physical sound waves captured through a microphone or line input.
+              </p>
+              <ul class="clean-list">
+                <li><strong>Device-independent:</strong> Sounds identical on every computer, phone, or speaker.</li>
+                <li><strong>Universal capture:</strong> Essential for human speech, singing, acoustic instruments, and natural SFX.</li>
+                <li><strong>Analogy:</strong> Like a photograph of a live musical performance.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <span class="badge badge-grape">Instruction Protocol</span>
+              <h3 class="card-title">MIDI (Musical Instrument Digital Interface)</h3>
+              <p class="card-text">
+                Does <strong>not</strong> store sound at all. Instead, it records a compact list of musical performance instructions.
+              </p>
+              <ul class="clean-list">
+                <li><strong>Event commands:</strong> Stores note pitch, start/stop timing, velocity (loudness), and instrument patch.</li>
+                <li><strong>Synthesized playback:</strong> Relies on the playback device&rsquo;s built-in synthesizer or soundbank to generate sound.</li>
+                <li><strong>Analogy:</strong> Like digital sheet music played by an automated instrument.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="demo-strip">
+            <div>
+              <p class="label-kicker">Try a Live MIDI Instruction</p>
+              <p class="card-text" id="midi-log" style="font-weight: 700; color: var(--on-surface); font-variant-numeric: tabular-nums;">
+                Click a note pill to send a MIDI command to your browser synthesizer.
+              </p>
+            </div>
+            <div class="chip-row">
+              <button type="button" class="chip-btn" onclick="triggerMidiNote('C4', 261.63, 88)">Note C4</button>
+              <button type="button" class="chip-btn" onclick="triggerMidiNote('E4', 329.63, 96)">Note E4</button>
+              <button type="button" class="chip-btn" onclick="triggerMidiNote('G4', 392.00, 104)">Note G4</button>
+              <button type="button" class="chip-btn" onclick="triggerMidiNote('C5', 523.25, 112)">Note C5</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: 6.3 MIDI VS. DIGITAL AUDIO: COMPARISON -->
+      <section class="slide" data-slide="6" aria-label="6.3 MIDI vs. Digital Audio: Comparison">
+        <div class="slide-head">
+          <h2 class="slide-title">6.3 MIDI vs. Digital Audio: <em>Comparison</em></h2>
+        </div>
+
+        <div class="slide-body" style="gap: var(--space-md);">
+          <table class="comp-table">
+            <thead>
+              <tr>
+                <th>Dimension</th>
+                <th>MIDI</th>
+                <th>Digital Audio</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>What Is Stored</td>
+                <td>Musical instructions (note pitch, timing, velocity, instrument).</td>
+                <td>Actual sampled sound wave amplitudes over time.</td>
+              </tr>
+              <tr>
+                <td>File Size</td>
+                <td>Very small &mdash; compact event messages.</td>
+                <td>Large &mdash; stores thousands of samples per second.</td>
+              </tr>
+              <tr>
+                <td>Voice &amp; Vocals</td>
+                <td>Cannot capture speech, lyrics, or real-world sounds.</td>
+                <td>Captures speech, singing, and any acoustic sound.</td>
+              </tr>
+              <tr>
+                <td>Playback Sound</td>
+                <td>Depends on the hardware/software synthesizer quality.</td>
+                <td>Consistent and predictable across all devices.</td>
+              </tr>
+              <tr>
+                <td>Editing Ease</td>
+                <td>Easy to change tempo, pitch, or swap instruments cleanly.</td>
+                <td>Harder to separate or alter individual instruments once mixed.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="demo-strip">
+            <div style="flex: 1 1 260px;">
+              <p class="label-kicker">Which Format Fits Best?</p>
+              <p class="card-text" id="scenario-answer" style="font-weight: 700; color: var(--on-surface);">
+                Pick a multimedia task to see the recommended format.
+              </p>
+            </div>
+            <div class="chip-row">
+              <button type="button" class="chip-btn" id="sc-voice" onclick="pickScenario('voice')">Voiceover Narration</button>
+              <button type="button" class="chip-btn" id="sc-score" onclick="pickScenario('score')">Dynamic Game Score</button>
+              <button type="button" class="chip-btn" id="sc-sfx" onclick="pickScenario('sfx')">Realistic Thunder SFX</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: 6.4 AUDIO FILE FORMATS & COMPRESSION: COMPRESSION TYPES -->
+      <section class="slide slide-tint-grape" data-slide="7" aria-label="6.4 Audio File Formats &amp; Compression: Compression Types">
+        <div class="slide-head">
+          <h2 class="slide-title">6.4 Audio File Formats &amp; Compression: <em>Compression Types</em></h2>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-3">
+            <button type="button" class="select-card is-selected" id="comp-uncompressed" onclick="selectCompression('uncompressed')">
+              <span class="badge badge-pink">Uncompressed</span>
+              <h3 class="card-title">Raw Original Audio</h3>
+              <p class="card-text">Stores every captured audio sample untouched with zero data discarded.</p>
+              <ul class="clean-list">
+                <li><strong>Quality:</strong> 100% original fidelity.</li>
+                <li><strong>File size:</strong> Largest storage footprint.</li>
+                <li><strong>Use case:</strong> Recording &amp; studio editing.</li>
+              </ul>
+            </button>
+
+            <button type="button" class="select-card" id="comp-lossless" onclick="selectCompression('lossless')">
+              <span class="badge badge-grape">Lossless</span>
+              <h3 class="card-title">Smart Shrinking</h3>
+              <p class="card-text">Packs audio data efficiently without deleting any sound information.</p>
+              <ul class="clean-list">
+                <li><strong>Quality:</strong> Bit-for-bit identical on playback.</li>
+                <li><strong>File size:</strong> Moderately smaller (~40&ndash;50% saved).</li>
+                <li><strong>Use case:</strong> Archiving &amp; hi-fi libraries.</li>
+              </ul>
+            </button>
+
+            <button type="button" class="select-card" id="comp-lossy" onclick="selectCompression('lossy')">
+              <span class="badge badge-sky">Lossy</span>
+              <h3 class="card-title">Perceptual Compression</h3>
+              <p class="card-text">Discards subtle frequencies less noticeable to the human ear to maximize space savings.</p>
+              <ul class="clean-list">
+                <li><strong>Quality:</strong> Good, but lost detail cannot be restored.</li>
+                <li><strong>File size:</strong> Smallest footprint (~80&ndash;90% saved).</li>
+                <li><strong>Use case:</strong> Web delivery &amp; streaming.</li>
+              </ul>
+            </button>
+          </div>
+
+          <div class="viz-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); flex-wrap: wrap;">
+              <p class="label-kicker" id="comp-label">Selected Tier: Uncompressed Audio</p>
+              <span class="card-text" id="comp-summary" style="font-weight: 700; color: var(--on-surface);">Zero data removed &mdash; maximum quality, largest file size.</span>
+            </div>
+            <div class="grid-2" style="gap: var(--space-lg); margin-top: var(--space-xs);">
+              <div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-xs);">
+                  <span class="label-kicker">Relative File Size</span>
+                  <span class="label-kicker" id="comp-size-text">Large (100%)</span>
+                </div>
+                <div class="lollipop-track">
+                  <div class="lollipop-fill fill-pink" id="comp-size-bar" style="width: 100%;"></div>
+                </div>
+              </div>
+              <div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-xs);">
+                  <span class="label-kicker">Original Audio Data Kept</span>
+                  <span class="label-kicker" id="comp-data-text">Full Original Detail</span>
+                </div>
+                <div class="lollipop-track">
+                  <div class="lollipop-fill fill-sky" id="comp-data-bar" style="width: 100%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: 6.4 AUDIO FILE FORMATS & COMPRESSION: COMMON FORMATS -->
+      <section class="slide slide-tint-sky" data-slide="8" aria-label="6.4 Audio File Formats &amp; Compression: Common Formats">
+        <div class="slide-head" style="flex-wrap: wrap;">
+          <h2 class="slide-title">6.4 Audio File Formats &amp; Compression: <em>Common Formats</em></h2>
+          <div class="chip-row" role="group" aria-label="Filter audio formats">
+            <button type="button" class="chip-btn is-active" id="flt-all" onclick="filterFormats('all')">All</button>
+            <button type="button" class="chip-btn" id="flt-uncompressed" onclick="filterFormats('uncompressed')">Uncompressed</button>
+            <button type="button" class="chip-btn" id="flt-lossless" onclick="filterFormats('lossless')">Lossless</button>
+            <button type="button" class="chip-btn" id="flt-lossy" onclick="filterFormats('lossy')">Lossy</button>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-3" id="formats-grid">
+            <article class="card format-card" data-tier="uncompressed">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title">.WAV</h3>
+                <span class="badge badge-pink">Uncompressed</span>
+              </div>
+              <p class="card-text"><strong>Waveform Audio File Format</strong> &mdash; Standard studio container on Windows and cross-platform editors for raw SFX and editing.</p>
+            </article>
+
+            <article class="card format-card" data-tier="uncompressed">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title">.AIFF</h3>
+                <span class="badge badge-pink">Uncompressed</span>
+              </div>
+              <p class="card-text"><strong>Audio Interchange File Format</strong> &mdash; Apple&rsquo;s studio-grade uncompressed format widely used in professional music workflows.</p>
+            </article>
+
+            <article class="card format-card" data-tier="lossless">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title">.FLAC</h3>
+                <span class="badge badge-grape">Lossless</span>
+              </div>
+              <p class="card-text"><strong>Free Lossless Audio Codec</strong> &mdash; Open-source format that shrinks file size without losing any original waveform detail.</p>
+            </article>
+
+            <article class="card format-card" data-tier="lossy">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title">.MP3</h3>
+                <span class="badge badge-sky">Lossy</span>
+              </div>
+              <p class="card-text"><strong>MPEG Audio Layer III</strong> &mdash; Universally supported across browsers, players, and devices for music, podcasts, and web delivery.</p>
+            </article>
+
+            <article class="card format-card" data-tier="lossy">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title">.AAC</h3>
+                <span class="badge badge-sky">Lossy</span>
+              </div>
+              <p class="card-text"><strong>Advanced Audio Coding</strong> &mdash; Offers higher sound quality than MP3 at similar sizes; standard for video streaming and mobile apps.</p>
+            </article>
+
+            <article class="card format-card" data-tier="lossy">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title">.OGG</h3>
+                <span class="badge badge-sky">Lossy</span>
+              </div>
+              <p class="card-text"><strong>Ogg Vorbis</strong> &mdash; Royalty-free, open compressed format frequently chosen for interactive web apps and indie game engines.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: 6.5 AUDIO PRODUCTION STAGES -->
+      <section class="slide" data-slide="9" aria-label="6.5 Audio Production Stages">
+        <div class="slide-head">
+          <h2 class="slide-title">6.5 Audio <em>Production</em> Stages</h2>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-4">
+            <button type="button" class="select-card is-selected" id="stage-btn-0" onclick="selectProductionStage(0)">
+              <div style="display: flex; align-items: center; gap: var(--space-sm);">
+                <span class="stage-pill-num">1</span>
+                <h3 class="card-title" style="font-size: 1.05rem;">Planning</h3>
+              </div>
+              <p class="card-text" style="font-size: 0.88rem;">Scripts, cues &amp; acoustic prep.</p>
+            </button>
+
+            <button type="button" class="select-card" id="stage-btn-1" onclick="selectProductionStage(1)">
+              <div style="display: flex; align-items: center; gap: var(--space-sm);">
+                <span class="stage-pill-num">2</span>
+                <h3 class="card-title" style="font-size: 1.05rem;">Recording</h3>
+              </div>
+              <p class="card-text" style="font-size: 0.88rem;">Capturing clean source takes.</p>
+            </button>
+
+            <button type="button" class="select-card" id="stage-btn-2" onclick="selectProductionStage(2)">
+              <div style="display: flex; align-items: center; gap: var(--space-sm);">
+                <span class="stage-pill-num">3</span>
+                <h3 class="card-title" style="font-size: 1.05rem;">Editing</h3>
+              </div>
+              <p class="card-text" style="font-size: 0.88rem;">Trimming, cleanup &amp; mixing.</p>
+            </button>
+
+            <button type="button" class="select-card" id="stage-btn-3" onclick="selectProductionStage(3)">
+              <div style="display: flex; align-items: center; gap: var(--space-sm);">
+                <span class="stage-pill-num">4</span>
+                <h3 class="card-title" style="font-size: 1.05rem;">Mastering</h3>
+              </div>
+              <p class="card-text" style="font-size: 0.88rem;">Final polish &amp; format export.</p>
+            </button>
+          </div>
+
+          <div class="card-white tint-grape" id="stage-detail-card" style="gap: var(--space-md);">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); flex-wrap: wrap;">
+              <div>
+                <p class="label-kicker" id="stage-kicker">Stage 1 of 4</p>
+                <h3 class="slide-title" id="stage-heading" style="font-size: 1.45rem;">Planning &amp; Pre-Production</h3>
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="nextProductionStage()">Next Stage &rarr;</button>
+            </div>
+
+            <div class="grid-2" style="gap: var(--space-lg);">
+              <div>
+                <p class="label-kicker" style="margin-bottom: var(--space-xs);">Key Activities</p>
+                <ul class="clean-list" id="stage-tasks">
+                  <li><strong>Define audio roles:</strong> Map out where speech, music, and SFX are needed.</li>
+                  <li><strong>Write scripts &amp; cue sheets:</strong> Time narration to match visual slides or scenes.</li>
+                  <li><strong>Prepare environment:</strong> Choose microphones and minimize room echo or fan noise.</li>
+                </ul>
+              </div>
+              <div class="card" style="justify-content: center;">
+                <p class="label-kicker">Production Tip</p>
+                <p class="card-text" id="stage-tip" style="color: var(--on-surface); font-weight: 600;">
+                  Good planning prevents costly re-recording &mdash; always test microphone placement and read scripts aloud before pressing record.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: TEXTBOOK REFERENCES -->
+      <section class="slide slide-tint-grape" data-slide="10" aria-label="Textbook References">
+        <div class="slide-head">
+          <h2 class="slide-title">Textbook <em>References</em></h2>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card">
+              <span class="badge badge-pink">Main Reference</span>
+              <h3 class="card-title">Core Textbook</h3>
+              <p class="card-text" style="color: var(--on-surface); font-weight: 600;">
+                Dr Tariq Hussain (2020), <em>Multimedia Computing</em>, First Edition, BooksClinic Publishing.
+              </p>
+              <hr style="border: none; border-top: 2px solid var(--outline-variant); width: 100%; margin: var(--space-xs) 0;">
+              <span class="badge badge-sky">Course Lecture Material</span>
+              <p class="card-text">
+                <em>Chapter 9: Digital Audio and Sound</em> &mdash; Sampling Rate, Sampling Frequencies (44.1 kHz, 22.05 kHz, 11.025 kHz), and Sampling Size concepts.
+              </p>
+            </div>
+
+            <div class="card">
+              <span class="badge badge-grape">Additional References</span>
+              <h3 class="card-title">Further Reading</h3>
+              <ul class="clean-list" style="gap: var(--space-md);">
+                <li>
+                  <strong>Ze-Nian Li, Mark S. Drew, &amp; Jiangchuan Liu (2016)</strong>, <em>Fundamentals of Multimedia</em>, Springer International Publishing.
+                </li>
+                <li>
+                  <strong>Julia V. Griffey (2020)</strong>, <em>Introduction to Interactive Digital Media: Concept and Practice</em>, Routledge.
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="demo-strip" style="justify-content: space-between;">
+            <p class="card-text" style="font-weight: 700; color: var(--on-surface);">
+              End of Chapter 6: Audio in Multimedia
+            </p>
+            <button type="button" class="btn btn-primary" onclick="goToSlide(0)">
+              Restart Presentation
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="deck-footer">
+      <button type="button" class="btn btn-surface" id="prev-btn" onclick="prevSlide()" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+        Previous
+      </button>
+
+      <nav class="slide-dots" id="slide-dots" aria-label="Slide navigation"></nav>
+
+      <button type="button" class="btn btn-primary" id="next-btn" onclick="nextSlide()">
+        Next
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    var currentSlide = 0;
+    var totalSlides = 11;
+    var audioCtx = null;
+    var activeSamplingRate = 44;
+    var activeStageIndex = 0;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, waveType, filterHz) {
+      var ctx = getAudioCtx();
+      if (!ctx) return;
+      var now = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = waveType || 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      if (filterHz) {
+        var filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(filterHz, now);
+        osc.connect(filter);
+        filter.connect(gain);
+      } else {
+        osc.connect(gain);
+      }
+
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    /* Slide Navigation */
+    function initDots() {
+      var container = document.getElementById('slide-dots');
+      if (!container) return;
+      var html = ``;
+      for (var i = 0; i < totalSlides; i++) {
+        var activeCls = i === 0 ? ` is-current` : ``;
+        html += `<button type="button" class="dot-btn${activeCls}" data-dot="${i}" onclick="goToSlide(${i})" aria-label="Go to slide ${i + 1}">${i + 1}</button>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= totalSlides) return;
+      currentSlide = index;
+
+      var slides = document.querySelectorAll('.slide');
+      for (var i = 0; i < slides.length; i++) {
+        if (i === index) {
+          slides[i].classList.add('active');
+          slides[i].scrollTop = 0;
+        } else {
+          slides[i].classList.remove('active');
+        }
+      }
+
+      var dots = document.querySelectorAll('.dot-btn');
+      for (var d = 0; d < dots.length; d++) {
+        if (d === index) {
+          dots[d].classList.add('is-current');
+        } else {
+          dots[d].classList.remove('is-current');
+        }
+      }
+
+      var counter = document.getElementById('slide-counter');
+      if (counter) counter.textContent = `Slide ${index + 1} / ${totalSlides}`;
+
+      var prevBtn = document.getElementById('prev-btn');
+      var nextBtn = document.getElementById('next-btn');
+      if (prevBtn) prevBtn.disabled = index === 0;
+      if (nextBtn) nextBtn.disabled = index === totalSlides - 1;
+    }
+
+    function nextSlide() {
+      goToSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      goToSlide(currentSlide - 1);
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        prevSlide();
+      }
+    });
+
+    /* Slide 2: Definition Roles */
+    function selectAudioRole(role) {
+      var roles = ['speech', 'music', 'sfx'];
+      for (var i = 0; i < roles.length; i++) {
+        var btn = document.getElementById(`role-btn-${roles[i]}`);
+        if (btn) {
+          if (roles[i] === role) {
+            btn.classList.add('is-selected');
+          } else {
+            btn.classList.remove('is-selected');
+          }
+        }
+      }
+
+      var statusEl = document.getElementById('role-status');
+      if (role === 'speech') {
+        if (statusEl) statusEl.textContent = `Speech Role: Voice cadence guides comprehension without visual clutter.`;
+        playTone(260, 0.16, 'triangle', 1400);
+        setTimeout(function () { playTone(310, 0.18, 'triangle', 1400); }, 150);
+      } else if (role === 'music') {
+        if (statusEl) statusEl.textContent = `Music Role: Harmonic chords create emotional tone and continuity.`;
+        playTone(261.63, 0.45, 'sine', 2200);
+        playTone(329.63, 0.45, 'sine', 2200);
+        playTone(392.00, 0.45, 'sine', 2200);
+      } else if (role === 'sfx') {
+        if (statusEl) statusEl.textContent = `SFX Role: Crisp, short feedback chimes confirm user interactions.`;
+        playTone(660, 0.12, 'sine', 5000);
+        setTimeout(function () { playTone(880, 0.2, 'sine', 5000); }, 95);
+      }
+    }
+
+    /* Slide 3: Power of Sound Mood Demo */
+    function playMoodPreview(mood) {
+      var moodBtns = ['calm', 'upbeat', 'alert'];
+      for (var i = 0; i < moodBtns.length; i++) {
+        var b = document.getElementById(`mood-${moodBtns[i]}`);
+        if (b) {
+          if (moodBtns[i] === mood) b.classList.add('is-active');
+          else b.classList.remove('is-active');
+        }
+      }
+
+      var caption = document.getElementById('mood-caption');
+      var eq = document.getElementById('mood-eq');
+      var bars = eq ? eq.querySelectorAll('.eq-bar') : [];
+      var heights = [12, 22, 16, 26, 14];
+
+      if (mood === 'calm') {
+        if (caption) caption.textContent = `Calm Ambient: Slow, warm sustained notes lower tension and invite focus.`;
+        heights = [14, 18, 22, 18, 14];
+        playTone(220, 0.65, 'sine', 900);
+        playTone(329.63, 0.65, 'sine', 900);
+      } else if (mood === 'upbeat') {
+        if (caption) caption.textContent = `Upbeat Pop: Bright ascending notes energize transitions and engagement.`;
+        heights = [20, 34, 24, 36, 28];
+        playTone(392, 0.14, 'triangle', 3500);
+        setTimeout(function () { playTone(493.88, 0.14, 'triangle', 3500); }, 130);
+        setTimeout(function () { playTone(587.33, 0.22, 'triangle', 3500); }, 260);
+      } else if (mood === 'alert') {
+        if (caption) caption.textContent = `Alert Cue: Sharp two-tone ping immediately directs user attention.`;
+        heights = [32, 12, 34, 14, 30];
+        playTone(740, 0.11, 'square', 2200);
+        setTimeout(function () { playTone(987.77, 0.18, 'square', 2200); }, 130);
+      }
+
+      for (var k = 0; k < bars.length; k++) {
+        bars[k].style.height = `${heights[k]}px`;
+      }
+    }
+
+    /* Slide 4: Sampling Rate Visualizer */
+    function renderSamplingSvg(rateKey) {
+      var analogPath = document.getElementById('analog-wave-path');
+      var digitalPath = document.getElementById('digital-step-path');
+      var dotsGroup = document.getElementById('sample-dots-group');
+      if (!analogPath || !digitalPath || !dotsGroup) return;
+
+      var xStart = 24;
+      var xEnd = 516;
+      var yMid = 120;
+      var amp = 78;
+      var cycles = 2.5;
+
+      function waveY(x) {
+        var t = (x - xStart) / (xEnd - xStart);
+        return yMid - Math.sin(t * Math.PI * 2 * cycles) * amp;
+      }
+
+      var analogD = ``;
+      for (var x = xStart; x <= xEnd; x += 4) {
+        var y = waveY(x);
+        analogD += (x === xStart ? `M ${x} ${y.toFixed(1)}` : ` L ${x} ${y.toFixed(1)}`);
+      }
+      analogPath.setAttribute('d', analogD);
+
+      var sampleCount = 32;
+      if (rateKey === 22) sampleCount = 16;
+      if (rateKey === 11) sampleCount = 8;
+
+      var step = (xEnd - xStart) / sampleCount;
+      var stepD = ``;
+      var dotsHtml = ``;
+      var dotRadius = rateKey === 44 ? 4.5 : (rateKey === 22 ? 5.5 : 6.5);
+
+      for (var s = 0; s <= sampleCount; s++) {
+        var sx = xStart + s * step;
+        var sy = waveY(sx);
+        if (s === 0) {
+          stepD += `M ${sx.toFixed(1)} ${sy.toFixed(1)}`;
+        } else {
+          var prevY = waveY(xStart + (s - 1) * step);
+          stepD += ` L ${sx.toFixed(1)} ${prevY.toFixed(1)} L ${sx.toFixed(1)} ${sy.toFixed(1)}`;
+        }
+        dotsHtml += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${dotRadius}" fill="var(--data-1)" stroke="var(--surface-container-low)" stroke-width="2" />`;
+      }
+      digitalPath.setAttribute('d', stepD);
+      dotsGroup.innerHTML = dotsHtml;
+    }
+
+    function setSamplingRate(rateKey) {
+      activeSamplingRate = rateKey;
+      var keys = [44, 22, 11];
+      for (var i = 0; i < keys.length; i++) {
+        var card = document.getElementById(`rate-${keys[i]}`);
+        if (card) {
+          if (keys[i] === rateKey) card.classList.add('is-selected');
+          else card.classList.remove('is-selected');
+        }
+      }
+
+      var title = document.getElementById('rate-viz-title');
+      if (title) {
+        if (rateKey === 44) title.textContent = `44.1 kHz: Dense snapshots match the smooth wave`;
+        else if (rateKey === 22) title.textContent = `22.05 kHz: Moderate spacing trims high-frequency shimmer`;
+        else title.textContent = `11.025 kHz: Wide gaps produce a coarse, muffled curve`;
+      }
+
+      renderSamplingSvg(rateKey);
+    }
+
+    function playSamplingDemo() {
+      var filterHz = activeSamplingRate === 44 ? 7000 : (activeSamplingRate === 22 ? 1800 : 620);
+      playTone(440, 0.35, 'sawtooth', filterHz);
+      setTimeout(function () { playTone(554.37, 0.4, 'sawtooth', filterHz); }, 200);
+    }
+
+    /* Slide 5: Bit Depth & Channels */
+    function setBitDepth(bits) {
+      var b8 = document.getElementById('bit-8');
+      var b16 = document.getElementById('bit-16');
+      if (b8 && b16) {
+        if (bits === 8) {
+          b8.classList.add('is-active');
+          b16.classList.remove('is-active');
+        } else {
+          b16.classList.add('is-active');
+          b8.classList.remove('is-active');
+        }
+      }
+
+      var caption = document.getElementById('bit-caption');
+      if (caption) {
+        if (bits === 8) {
+          caption.textContent = `8-bit: Fewer amplitude rungs create visible stair-steps and audible quantization noise.`;
+        } else {
+          caption.textContent = `16-bit (CD Standard): Thousands of fine vertical steps capture subtle details cleanly.`;
+        }
+      }
+
+      var svg = document.getElementById('bitdepth-svg');
+      if (!svg) return;
+
+      var levels = bits === 8 ? 5 : 17;
+      var w = 440;
+      var h = 165;
+      var padX = 24;
+      var padY = 18;
+      var plotH = h - padY * 2;
+      var plotW = w - padX * 2;
+
+      var html = ``;
+      for (var lv = 0; lv < levels; lv++) {
+        var ly = padY + (lv / (levels - 1)) * plotH;
+        html += `<line x1="${padX}" y1="${ly.toFixed(1)}" x2="${w - padX}" y2="${ly.toFixed(1)}" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="4 4" />`;
+      }
+
+      var analogD = ``;
+      var quantD = ``;
+      var steps = 28;
+      for (var i = 0; i <= steps; i++) {
+        var t = i / steps;
+        var x = padX + t * plotW;
+        var norm = (Math.sin(t * Math.PI * 2) + 1) / 2;
+        var ay = padY + (1 - norm) * plotH;
+        var qIndex = Math.round(norm * (levels - 1));
+        var qy = padY + (1 - qIndex / (levels - 1)) * plotH;
+
+        analogD += (i === 0 ? `M ${x.toFixed(1)} ${ay.toFixed(1)}` : ` L ${x.toFixed(1)} ${ay.toFixed(1)}`);
+        if (i === 0) {
+          quantD += `M ${x.toFixed(1)} ${qy.toFixed(1)}`;
+        } else {
+          var prevNorm = (Math.sin(((i - 1) / steps) * Math.PI * 2) + 1) / 2;
+          var prevQ = Math.round(prevNorm * (levels - 1));
+          var prevQy = padY + (1 - prevQ / (levels - 1)) * plotH;
+          quantD += ` L ${x.toFixed(1)} ${prevQy.toFixed(1)} L ${x.toFixed(1)} ${qy.toFixed(1)}`;
+        }
+      }
+
+      html += `<path d="${analogD}" fill="none" stroke="var(--data-context)" stroke-width="2.5" stroke-linecap="round" />`;
+      html += `<path d="${quantD}" fill="none" stroke="var(--data-1)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />`;
+      svg.innerHTML = html;
+    }
+
+    function setChannelMode(mode) {
+      var mBtn = document.getElementById('ch-mono');
+      var sBtn = document.getElementById('ch-stereo');
+      if (mBtn && sBtn) {
+        if (mode === 'mono') {
+          mBtn.classList.add('is-active-grape');
+          sBtn.classList.remove('is-active-grape');
+        } else {
+          sBtn.classList.add('is-active-grape');
+          mBtn.classList.remove('is-active-grape');
+        }
+      }
+
+      var caption = document.getElementById('channel-caption');
+      if (caption) {
+        if (mode === 'mono') {
+          caption.textContent = `Mono (1 Channel): One shared stream sent equally to all speakers — efficient for voice narration and podcasts.`;
+        } else {
+          caption.textContent = `Stereo (2 Channels): Separate Left and Right streams create spaciousness and directional width for music and video.`;
+        }
+      }
+
+      var svg = document.getElementById('channel-svg');
+      if (!svg) return;
+
+      if (mode === 'mono') {
+        svg.innerHTML = `
+          <rect x="24" y="46" width="132" height="44" rx="22" fill="var(--secondary)" />
+          <text x="90" y="73" text-anchor="middle" fill="var(--on-primary)" font-family="DM Sans, sans-serif" font-weight="700" font-size="13">1 Channel</text>
+          <path d="M 156 68 L 260 68" stroke="var(--secondary)" stroke-width="4" stroke-linecap="round" />
+          <path d="M 260 68 L 315 36" stroke="var(--secondary)" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M 260 68 L 315 100" stroke="var(--secondary)" stroke-width="3.5" stroke-linecap="round" />
+          <rect x="318" y="18" width="98" height="36" rx="18" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="2" />
+          <text x="367" y="41" text-anchor="middle" fill="var(--on-surface)" font-family="DM Sans, sans-serif" font-weight="700" font-size="12">Left (Same)</text>
+          <rect x="318" y="82" width="98" height="36" rx="18" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="2" />
+          <text x="367" y="105" text-anchor="middle" fill="var(--on-surface)" font-family="DM Sans, sans-serif" font-weight="700" font-size="12">Right (Same)</text>
+        `;
+      } else {
+        svg.innerHTML = `
+          <rect x="24" y="18" width="132" height="36" rx="18" fill="var(--primary)" />
+          <text x="90" y="41" text-anchor="middle" fill="var(--on-primary)" font-family="DM Sans, sans-serif" font-weight="700" font-size="13">Left Stream</text>
+          <rect x="24" y="82" width="132" height="36" rx="18" fill="var(--tertiary)" />
+          <text x="90" y="105" text-anchor="middle" fill="var(--on-surface)" font-family="DM Sans, sans-serif" font-weight="700" font-size="13">Right Stream</text>
+          <path d="M 156 36 L 318 36" stroke="var(--primary)" stroke-width="4" stroke-linecap="round" />
+          <path d="M 156 100 L 318 100" stroke="var(--tertiary)" stroke-width="4" stroke-linecap="round" />
+          <rect x="318" y="18" width="98" height="36" rx="18" fill="var(--surface-container-low)" stroke="var(--primary)" stroke-width="2" />
+          <text x="367" y="41" text-anchor="middle" fill="var(--on-surface)" font-family="DM Sans, sans-serif" font-weight="700" font-size="12">Left Speaker</text>
+          <rect x="318" y="82" width="98" height="36" rx="18" fill="var(--surface-container-low)" stroke="var(--tertiary)" stroke-width="2" />
+          <text x="367" y="105" text-anchor="middle" fill="var(--on-surface)" font-family="DM Sans, sans-serif" font-weight="700" font-size="12">Right Speaker</text>
+        `;
+      }
+    }
+
+    /* Slide 6: Live MIDI trigger */
+    function triggerMidiNote(noteName, freq, velocity) {
+      var logEl = document.getElementById('midi-log');
+      if (logEl) {
+        logEl.textContent = `MIDI Event: Note On (${noteName}) | Velocity: ${velocity} | Channel: 1 | Synth: Triangle`;
+      }
+      playTone(freq, 0.32, 'triangle', 3200);
+    }
+
+    /* Slide 7: Scenario Picker */
+    function pickScenario(type) {
+      var keys = ['voice', 'score', 'sfx'];
+      for (var i = 0; i < keys.length; i++) {
+        var btn = document.getElementById(`sc-${keys[i]}`);
+        if (btn) {
+          if (keys[i] === type) btn.classList.add('is-active');
+          else btn.classList.remove('is-active');
+        }
+      }
+      var ans = document.getElementById('scenario-answer');
+      if (!ans) return;
+      if (type === 'voice') {
+        ans.textContent = `Recommended: Digital Audio — MIDI cannot record human speech or spoken clarity.`;
+      } else if (type === 'score') {
+        ans.textContent = `Recommended: MIDI — Tiny file size and tempo/instrument can adapt dynamically during gameplay.`;
+      } else {
+        ans.textContent = `Recommended: Digital Audio — Captures realistic ambient texture that sounds identical on every device.`;
+      }
+    }
+
+    /* Slide 8: Compression Tiers */
+    function selectCompression(tier) {
+      var tiers = ['uncompressed', 'lossless', 'lossy'];
+      for (var i = 0; i < tiers.length; i++) {
+        var card = document.getElementById(`comp-${tiers[i]}`);
+        if (card) {
+          if (tiers[i] === tier) card.classList.add('is-selected');
+          else card.classList.remove('is-selected');
+        }
+      }
+
+      var labelEl = document.getElementById('comp-label');
+      var sumEl = document.getElementById('comp-summary');
+      var sizeText = document.getElementById('comp-size-text');
+      var dataText = document.getElementById('comp-data-text');
+      var sizeBar = document.getElementById('comp-size-bar');
+      var dataBar = document.getElementById('comp-data-bar');
+
+      if (tier === 'uncompressed') {
+        if (labelEl) labelEl.textContent = `Selected Tier: Uncompressed Audio`;
+        if (sumEl) sumEl.textContent = `Zero data removed — maximum quality, largest file size.`;
+        if (sizeText) sizeText.textContent = `Large (100%)`;
+        if (dataText) dataText.textContent = `Full Original Detail`;
+        if (sizeBar) sizeBar.style.width = `100%`;
+        if (dataBar) dataBar.style.width = `100%`;
+      } else if (tier === 'lossless') {
+        if (labelEl) labelEl.textContent = `Selected Tier: Lossless Compression`;
+        if (sumEl) sumEl.textContent = `Efficient packing shrinks storage without discarding any sound detail.`;
+        if (sizeText) sizeText.textContent = `Medium (~55%)`;
+        if (dataText) dataText.textContent = `Full Original Detail`;
+        if (sizeBar) sizeBar.style.width = `55%`;
+        if (dataBar) dataBar.style.width = `100%`;
+      } else {
+        if (labelEl) labelEl.textContent = `Selected Tier: Lossy Compression`;
+        if (sumEl) sumEl.textContent = `Removes less perceptible details for fast web and mobile streaming.`;
+        if (sizeText) sizeText.textContent = `Small (~15%)`;
+        if (dataText) dataText.textContent = `Perceptually Preserved`;
+        if (sizeBar) sizeBar.style.width = `15%`;
+        if (dataBar) dataBar.style.width = `72%`;
+      }
+    }
+
+    /* Slide 9: Format Filter */
+    function filterFormats(tier) {
+      var flts = ['all', 'uncompressed', 'lossless', 'lossy'];
+      for (var i = 0; i < flts.length; i++) {
+        var btn = document.getElementById(`flt-${flts[i]}`);
+        if (btn) {
+          if (flts[i] === tier) btn.classList.add('is-active');
+          else btn.classList.remove('is-active');
+        }
+      }
+
+      var cards = document.querySelectorAll('.format-card');
+      for (var c = 0; c < cards.length; c++) {
+        var cardTier = cards[c].getAttribute('data-tier');
+        if (tier === 'all' || cardTier === tier) {
+          cards[c].style.display = 'flex';
+        } else {
+          cards[c].style.display = 'none';
+        }
+      }
+    }
+
+    /* Slide 10: Audio Production Stages */
+    var productionStages = [
+      {
+        kicker: `Stage 1 of 4`,
+        heading: `Planning & Pre-Production`,
+        tasks: [
+          `<li><strong>Define audio roles:</strong> Map out where speech, music, and SFX are needed.</li>`,
+          `<li><strong>Write scripts &amp; cue sheets:</strong> Time narration to match visual slides or scenes.</li>`,
+          `<li><strong>Prepare environment:</strong> Choose microphones and minimize room echo or fan noise.</li>`
+        ],
+        tip: `Good planning prevents costly re-recording — always test microphone placement and read scripts aloud before pressing record.`
+      },
+      {
+        kicker: `Stage 2 of 4`,
+        heading: `Recording & Capture`,
+        tasks: [
+          `<li><strong>Monitor input levels:</strong> Keep peaks healthy without hitting distortion (clipping).</li>`,
+          `<li><strong>Record clean takes:</strong> Capture multiple takes plus a few seconds of quiet room tone.</li>`,
+          `<li><strong>Use a pop filter:</strong> Soften harsh vocal bursts on "P" and "B" sounds close to the mic.</li>`
+        ],
+        tip: `Fixing noisy or distorted recordings later is difficult — capturing clean source audio saves hours during editing.`
+      },
+      {
+        kicker: `Stage 3 of 4`,
+        heading: `Editing & Mixing`,
+        tasks: [
+          `<li><strong>Trim &amp; clean:</strong> Remove pauses, stumbles, breaths, and unwanted background hum.</li>`,
+          `<li><strong>Arrange tracks:</strong> Layer speech, background music, and SFX along the timeline.</li>`,
+          `<li><strong>Balance levels:</strong> Lower music volume under narration and add smooth fade-ins/outs.</li>`
+        ],
+        tip: `Always prioritize speech intelligibility — music should support the voiceover, never compete with it.`
+      },
+      {
+        kicker: `Stage 4 of 4`,
+        heading: `Mastering & Delivery`,
+        tasks: [
+          `<li><strong>Final tonal polish:</strong> Apply gentle equalization (EQ) and loudness control for consistency.</li>`,
+          `<li><strong>Cross-device check:</strong> Test playback on headphones, laptop speakers, and mobile phones.</li>`,
+          `<li><strong>Export target formats:</strong> Keep an uncompressed master (WAV) and export compressed web files (MP3/AAC).</li>`
+        ],
+        tip: `Archive your uncompressed master project before converting to lossy delivery formats so you can re-export anytime.`
+      }
+    ];
+
+    function selectProductionStage(index) {
+      activeStageIndex = index;
+      for (var i = 0; i < 4; i++) {
+        var btn = document.getElementById(`stage-btn-${i}`);
+        if (btn) {
+          if (i === index) btn.classList.add('is-selected');
+          else btn.classList.remove('is-selected');
+        }
+      }
+
+      var data = productionStages[index];
+      if (!data) return;
+      var kicker = document.getElementById('stage-kicker');
+      var heading = document.getElementById('stage-heading');
+      var tasks = document.getElementById('stage-tasks');
+      var tip = document.getElementById('stage-tip');
+
+      if (kicker) kicker.textContent = data.kicker;
+      if (heading) heading.textContent = data.heading;
+      if (tasks) tasks.innerHTML = data.tasks.join('');
+      if (tip) tip.textContent = data.tip;
+    }
+
+    function nextProductionStage() {
+      selectProductionStage((activeStageIndex + 1) % 4);
+    }
+
+    /* Initialize interactive visuals */
+    initDots();
+    goToSlide(0);
+    setSamplingRate(44);
+    setBitDepth(16);
+    setChannelMode('stereo');
+    selectCompression('uncompressed');
+    selectProductionStage(0);
+  </script>
+</body>
+</html>

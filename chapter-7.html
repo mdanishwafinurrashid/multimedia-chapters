@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="sticker">
+  <title>Chapter 7: Video and Animation in Multimedia</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #fef7ff;
+      --surface-container-low: #ffffff;
+      --surface-container: #f8eef8;
+      --surface-container-high: #f2e8f2;
+
+      /* Ink */
+      --on-surface: #2e1a28;
+      --on-surface-variant: #604868;
+
+      /* Rules */
+      --outline: #907898;
+      --outline-variant: #dcc8e0;
+
+      /* Accents */
+      --primary: #c2207f;
+      --on-primary: #ffffff;
+      --primary-container: #f080c0;
+      --on-primary-container: #2e1a28;
+      --secondary: #7c52aa;
+      --on-secondary: #ffffff;
+      --tertiary: #0096cc;
+      --error: #c53030;
+      --on-error: #ffffff;
+
+      /* Tinted soft backgrounds and semantic accents */
+      --primary-soft: #fde8f4;
+      --secondary-soft: #f0eaf8;
+      --tertiary-soft: #e3f5fc;
+      --tangerine-soft: #fff1e2;
+      --positive: #157347;
+      --positive-soft: #e5f6ed;
+      --warning: #b85600;
+      --error-soft: #fdecec;
+      --canvas-track: #4b3144;
+
+      /* Data series */
+      --data-1: #c2207f;
+      --data-2: #7c52aa;
+      --data-3: #0096cc;
+      --data-4: #d96a00;
+      --data-context: #c8b8d0;
+
+      /* Fonts */
+      --font-headline: 'DM Sans', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-label: 'DM Sans', sans-serif;
+
+      /* Shape */
+      --rounded: 1rem;
+      --rounded-lg: 2rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --shadow-pink: 0 4px 16px rgb(224 64 160 / 0.18);
+      --shadow-pink-deep: 0 10px 28px rgb(224 64 160 / 0.3);
+      --shadow-grape: 0 4px 16px rgb(124 82 170 / 0.18);
+      --shadow-grape-deep: 0 10px 26px rgb(124 82 170 / 0.28);
+      --shadow-sky: 0 4px 16px rgb(0 150 204 / 0.18);
+      --shadow-tangerine: 0 4px 16px rgb(217 106 0 / 0.16);
+      --pop-scale: scale(1.03);
+      --lift: translateY(-4px);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      /* Focus */
+      --focus: var(--primary);
+
+      /* Type scale */
+      --display-size: clamp(2.125rem, 1.35rem + 2.6vw, 3.125rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.35vw, 2.05rem);
+      --subhead-size: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 380ms;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      position: static !important;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Main Presentation Shell */
+    .deck-shell {
+      min-height: 100vh;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-md);
+    }
+
+    /* Compact Top Bar */
+    .deck-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .deck-title-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      box-shadow: var(--shadow-pink);
+      font-weight: 700;
+      font-size: 0.9375rem;
+    }
+
+    .deck-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .slide-counter-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Consistent Desktop Slide Frame */
+    .slide-stage {
+      width: 100%;
+      height: clamp(540px, 73vh, 680px);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide {
+      display: none;
+      height: 100%;
+      width: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: var(--space-xl);
+      flex-direction: column;
+      gap: var(--space-lg);
+      scrollbar-width: thin;
+      scrollbar-color: var(--primary-container) var(--surface-container);
+    }
+
+    .slide.is-active {
+      display: flex;
+      animation: slidePopIn var(--dur-long) var(--ease-out);
+    }
+
+    .slide > * {
+      min-width: 0;
+    }
+
+    @keyframes slidePopIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Typography */
+    .display-title {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .slide-heading {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .display-title em,
+    .slide-heading em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    .subhead {
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    .lead-text {
+      font-size: 1.0625rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      max-width: 68ch;
+      line-height: 1.65;
+    }
+
+    .label-text {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--on-surface-variant);
+      display: inline-block;
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .grid-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-lg);
+    }
+
+    .card-soft {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+    }
+
+    .card-pink {
+      background: var(--primary-soft);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-lg);
+    }
+
+    .card-grape {
+      background: var(--secondary-soft);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-grape);
+      padding: var(--space-lg);
+    }
+
+    .card-sky {
+      background: var(--tertiary-soft);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-sky);
+      padding: var(--space-lg);
+    }
+
+    .card-tangerine {
+      background: var(--tangerine-soft);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-tangerine);
+      padding: var(--space-lg);
+    }
+
+    .card-interactive {
+      text-align: left;
+      border: none;
+      width: 100%;
+      transition: transform var(--dur-short) var(--ease-bounce), box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .card-interactive:hover {
+      transform: var(--lift);
+      box-shadow: var(--shadow-pink-deep);
+    }
+
+    /* Badges & Pills */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-pink {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .badge-grape {
+      background: var(--secondary-soft);
+      color: var(--secondary);
+    }
+
+    .badge-sky {
+      background: var(--tertiary-soft);
+      color: var(--on-surface);
+    }
+
+    .badge-positive {
+      background: var(--positive-soft);
+      color: var(--positive);
+    }
+
+    .badge-tangerine {
+      background: var(--tangerine-soft);
+      color: var(--warning);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      border: none;
+      border-radius: var(--rounded-full);
+      padding: var(--space-sm) var(--space-lg);
+      min-height: 44px;
+      font-weight: 700;
+      font-size: 0.9375rem;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: var(--pop-scale);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: var(--shadow-pink-deep);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      box-shadow: var(--shadow-grape);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      box-shadow: var(--shadow-grape-deep);
+    }
+
+    .btn-soft {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    /* Segmented Pills & Tab Controls */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .pill-tab {
+      border: none;
+      border-radius: var(--rounded-full);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      font-weight: 700;
+      font-size: 0.875rem;
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .pill-tab:hover {
+      transform: var(--pop-scale);
+      color: var(--on-surface);
+    }
+
+    .pill-tab.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .pill-tab.is-active-grape {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      box-shadow: var(--shadow-grape);
+    }
+
+    /* Lists */
+    .clean-list {
+      margin: 0;
+      padding-left: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .clean-list li::marker {
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      box-shadow: var(--shadow-grape);
+    }
+
+    .sticker-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+
+    .sticker-table th {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: var(--space-md);
+    }
+
+    .sticker-table td {
+      padding: var(--space-md);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+
+    .sticker-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+
+    /* Hero Slide 1 */
+    .hero-banner {
+      background: var(--primary-soft);
+      box-shadow: var(--shadow-pink);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .roadmap-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      box-shadow: var(--shadow-pink);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .roadmap-card:nth-child(3n+2) {
+      box-shadow: var(--shadow-sky);
+    }
+
+    .roadmap-card:nth-child(3n+3) {
+      box-shadow: var(--shadow-grape);
+    }
+
+    /* Interactive Simulators & Canvases */
+    .sim-box {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .canvas-frame {
+      width: 100%;
+      min-height: 210px;
+      height: 210px;
+      background: var(--on-surface);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .canvas-frame canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Progress Bar (lollipop style) */
+    .lollipop-track {
+      width: 100%;
+      height: 14px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+
+    .lollipop-fill {
+      height: 100%;
+      border-radius: var(--rounded-full);
+      background: var(--tertiary);
+      transition: width var(--dur-long) var(--ease-bounce), background-color var(--dur-short) var(--ease-out);
+    }
+
+    .lollipop-fill.is-pink {
+      background: var(--primary);
+    }
+
+    .lollipop-fill.is-grape {
+      background: var(--secondary);
+    }
+
+    /* Pipeline Steps */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .pipeline-step {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      box-shadow: var(--shadow-sky);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      color: var(--on-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.875rem;
+    }
+
+    /* Resource Link Cards (sandbox-safe plain text + copy action) */
+    .resource-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-grape);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .url-chip {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-size: 0.85rem;
+      font-weight: 600;
+      word-break: break-all;
+      display: inline-block;
+    }
+
+    /* Quiz Styling */
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: 2px solid transparent;
+      border-radius: var(--rounded-full);
+      padding: var(--space-sm) var(--space-lg);
+      min-height: 44px;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .quiz-option:hover:not(:disabled) {
+      transform: var(--pop-scale);
+      background: var(--surface-container-high);
+    }
+
+    .quiz-option.is-correct {
+      background: var(--positive-soft);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+
+    .quiz-option.is-wrong {
+      background: var(--error-soft);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .quiz-feedback {
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.9375rem;
+      font-weight: 500;
+    }
+
+    .quiz-feedback.is-correct {
+      background: var(--positive-soft);
+      color: var(--positive);
+    }
+
+    .quiz-feedback.is-wrong {
+      background: var(--error-soft);
+      color: var(--error);
+    }
+
+    /* Bottom Controls */
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .slide-dots {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .slide-dot-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      border: none;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-weight: 700;
+      font-size: 0.85rem;
+      box-shadow: var(--shadow-grape);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+
+    .slide-dot-btn:hover {
+      transform: var(--pop-scale);
+      color: var(--on-surface);
+    }
+
+    .slide-dot-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+      padding: 0 var(--space-md);
+    }
+
+    .status-note {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--positive);
+      min-height: 1.25em;
+    }
+
+    /* Responsive Mobile Layout */
+    @media (max-width: 640px) {
+      .deck-shell {
+        padding: var(--space-sm);
+        justify-content: flex-start;
+      }
+      .slide-stage {
+        height: auto;
+        min-height: 460px;
+        max-height: calc(100vh - 160px);
+      }
+      .slide {
+        padding: var(--space-md);
+      }
+      .hero-banner,
+      .grid-2,
+      .grid-3,
+      .grid-asymmetric,
+      .pipeline-grid {
+        grid-template-columns: 1fr;
+      }
+      .deck-controls {
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-shell">
+    <!-- Top Bar -->
+    <header class="deck-topbar">
+      <div class="deck-title-pill">
+        <span class="deck-dot" aria-hidden="true"></span>
+        <span>Chapter 7: Video and Animation in Multimedia</span>
+      </div>
+      <div class="slide-counter-pill" id="slide-counter" aria-live="polite">Slide 1 of 8</div>
+    </header>
+
+    <!-- Consistent Slide Stage -->
+    <main class="slide-stage" aria-label="Presentation Slides">
+
+      <!-- SLIDE 1: Cover & Topic Overview -->
+      <section class="slide is-active" id="slide-1" aria-label="Chapter 7 Overview">
+        <div class="hero-banner">
+          <div>
+            <h1 class="display-title">Video and <em>Animation</em> in Multimedia</h1>
+            <p class="lead-text" style="margin-top: var(--space-md);">
+              Explore how moving images work — from real-world camera capture and broadcast television standards to magnetic video tapes, digital conversion, and video compression.
+            </p>
+            <div class="pill-row" style="margin-top: var(--space-lg);">
+              <button type="button" class="btn btn-primary" onclick="goToSlide(1)">Start Presentation →</button>
+              <button type="button" class="btn btn-secondary" onclick="goToSlide(7)">Jump to Quick Review</button>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: center;">
+            <svg viewBox="0 0 280 210" width="280" height="210" aria-hidden="true">
+              <rect x="20" y="24" width="240" height="160" rx="28" fill="var(--surface-container-low)" />
+              <rect x="34" y="38" width="212" height="106" rx="18" fill="var(--surface-container)" />
+              <line x1="48" y1="58" x2="232" y2="58" stroke="var(--tertiary)" stroke-width="5" stroke-linecap="round" />
+              <line x1="48" y1="76" x2="232" y2="76" stroke="var(--primary)" stroke-width="5" stroke-linecap="round" />
+              <line x1="48" y1="94" x2="232" y2="94" stroke="var(--tertiary)" stroke-width="5" stroke-linecap="round" />
+              <line x1="48" y1="112" x2="232" y2="112" stroke="var(--secondary)" stroke-width="5" stroke-linecap="round" />
+              <line x1="48" y1="130" x2="180" y2="130" stroke="var(--primary)" stroke-width="5" stroke-linecap="round" />
+              <circle cx="140" cy="91" r="26" fill="var(--primary)" />
+              <polygon points="133,79 133,103 154,91" fill="var(--surface-container-low)" />
+              <rect x="44" y="156" width="120" height="12" rx="6" fill="var(--surface-container-high)" />
+              <rect x="44" y="156" width="76" height="12" rx="6" fill="var(--tertiary)" />
+              <circle cx="228" cy="162" r="10" fill="var(--secondary)" />
+            </svg>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="subhead">Chapter Contents</h2>
+          <div class="roadmap-grid">
+            <button type="button" class="roadmap-card card-interactive" onclick="goToSlide(1)">
+              <span class="badge badge-pink">Part 1</span>
+              <strong>Video vs. Animation</strong>
+              <span class="lead-text" style="font-size: 0.9rem;">Definitions and key differences</span>
+            </button>
+            <button type="button" class="roadmap-card card-interactive" onclick="goToSlide(2)">
+              <span class="badge badge-sky">7.2</span>
+              <strong>How Video Works</strong>
+              <span class="lead-text" style="font-size: 0.9rem;">Scan lines, fields, progressive, CODECs</span>
+            </button>
+            <button type="button" class="roadmap-card card-interactive" onclick="goToSlide(3)">
+              <span class="badge badge-grape">7.3</span>
+              <strong>Broadcast Video Standards</strong>
+              <span class="lead-text" style="font-size: 0.9rem;">NTSC, PAL, and SECAM explained</span>
+            </button>
+            <button type="button" class="roadmap-card card-interactive" onclick="goToSlide(4)">
+              <span class="badge badge-pink">7.4 &amp; 7.5</span>
+              <strong>Analog and Digital Video</strong>
+              <span class="lead-text" style="font-size: 0.9rem;">Definitions, comparison, video links</span>
+            </button>
+            <button type="button" class="roadmap-card card-interactive" onclick="goToSlide(5)">
+              <span class="badge badge-sky">7.6</span>
+              <strong>Video Recording &amp; Tapes</strong>
+              <span class="lead-text" style="font-size: 0.9rem;">VHS to Mini DV &amp; digitization</span>
+            </button>
+            <button type="button" class="roadmap-card card-interactive" onclick="goToSlide(6)">
+              <span class="badge badge-grape">7.7</span>
+              <strong>Shooting &amp; Editing Video</strong>
+              <span class="lead-text" style="font-size: 0.9rem;">Capture, transfer, and compression</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: Video vs Animation -->
+      <section class="slide" id="slide-2" aria-label="Video and Animation Definitions and Comparison">
+        <div>
+          <h2 class="slide-heading">Video and Animation: Definitions and <em>Comparison</em></h2>
+          <p class="lead-text" style="margin-top: var(--space-xs);">
+            Both video and animation create the illusion of motion by displaying still images rapidly one after another, yet they start from completely different sources.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-pink">
+            <div class="pill-row" style="justify-content: space-between; margin-bottom: var(--space-sm);">
+              <span class="badge badge-pink">Real-World Capture</span>
+            </div>
+            <h3 class="subhead">What is Video?</h3>
+            <p style="margin: 0 0 var(--space-sm) 0;">
+              <strong>Video</strong> is the technology of capturing, recording, processing, and playing back photographic moving images of real-world scenes using a camera lens and sensor.
+            </p>
+            <ul class="clean-list">
+              <li>Captures live action continuously as a sequence of still pictures called <strong>frames</strong>.</li>
+              <li>Relies on real lighting, physical actors, environments, and camera framing.</li>
+              <li>Common in documentaries, interviews, live events, and tutorials.</li>
+            </ul>
+          </div>
+
+          <div class="card-grape">
+            <div class="pill-row" style="justify-content: space-between; margin-bottom: var(--space-sm);">
+              <span class="badge badge-grape">Constructed Motion</span>
+            </div>
+            <h3 class="subhead">What is Animation?</h3>
+            <p style="margin: 0 0 var(--space-sm) 0;">
+              <strong>Animation</strong> is the technique of creating the illusion of movement by displaying a series of drawn, painted, sculpted, or computer-generated still images in rapid sequence.
+            </p>
+            <ul class="clean-list">
+              <li>Every frame is crafted or computed rather than photographed live in real time.</li>
+              <li>Can visualize abstract ideas, cartoons, 3D models, or invisible processes (like blood flow).</li>
+              <li>Built using techniques such as cel animation, stop-motion, 2D tweening, or 3D CGI.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div>
+          <div class="pill-row" style="justify-content: space-between; margin-bottom: var(--space-sm);">
+            <h3 class="subhead" style="margin: 0;">Side-by-Side Comparison</h3>
+            <div class="pill-row" role="group" aria-label="Highlight comparison aspect">
+              <button type="button" class="pill-tab is-active" onclick="filterVideoAnim('all', this)">All Aspects</button>
+              <button type="button" class="pill-tab" onclick="filterVideoAnim('production', this)">How It Is Made</button>
+              <button type="button" class="pill-tab" onclick="filterVideoAnim('strengths', this)">Best Uses</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="sticker-table" id="video-anim-table">
+              <thead>
+                <tr>
+                  <th>Aspect</th>
+                  <th>Video</th>
+                  <th>Animation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-group="production">
+                  <td><strong>Image Source</strong></td>
+                  <td>Real-world scenes captured through a camera lens</td>
+                  <td>Illustrations, vector art, models, or 3D computer graphics</td>
+                </tr>
+                <tr data-group="production">
+                  <td><strong>Creation Process</strong></td>
+                  <td>Recorded live in real time, then trimmed and edited</td>
+                  <td>Designed frame-by-frame or via keyframes and motion paths</td>
+                </tr>
+                <tr data-group="strengths">
+                  <td><strong>Visual Style</strong></td>
+                  <td>Photorealistic and true to physical reality</td>
+                  <td>Stylized, imaginative, or exaggerated beyond physical limits</td>
+                </tr>
+                <tr data-group="strengths">
+                  <td><strong>Multimedia Role</strong></td>
+                  <td>Demonstrations, news, vlogs, live recordings, cinema</td>
+                  <td>Explainers, UI motion, games, scientific simulations, cartoons</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: 7.2 How Video Works -->
+      <section class="slide" id="slide-3" aria-label="7.2 How Video Works">
+        <div>
+          <h2 class="slide-heading">7.2 How <em>Video</em> Works</h2>
+          <p class="lead-text" style="margin-top: var(--space-xs);">
+            Screens do not display a moving picture all at once — they paint horizontal rows of light across the display fast enough to fool the human eye.
+          </p>
+        </div>
+
+        <div class="grid-asymmetric">
+          <!-- Interactive Scan-Line Visualizer -->
+          <div class="sim-box">
+            <div class="pill-row" style="justify-content: space-between;">
+              <strong style="font-size: 1rem;">Scan Beam Simulator</strong>
+              <span class="badge badge-sky" id="scan-mode-badge">Interlaced: Field 1 (Odd) &amp; Field 2 (Even)</span>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="scan-canvas" aria-label="Interactive simulation of interlaced vs progressive scan lines"></canvas>
+            </div>
+            <div class="pill-row" style="justify-content: space-between;">
+              <div class="pill-row">
+                <button type="button" class="pill-tab is-active" id="btn-interlaced" onclick="setScanMode('interlaced')">Interlaced (2 Passes)</button>
+                <button type="button" class="pill-tab" id="btn-progressive" onclick="setScanMode('progressive')">Progressive (1 Pass)</button>
+              </div>
+              <button type="button" class="btn btn-soft" id="btn-scan-speed" onclick="toggleScanSpeed()" style="padding: var(--space-xs) var(--space-md);">Slow Motion: On</button>
+            </div>
+            <p id="scan-caption" style="margin: 0; font-size: 0.9rem; color: var(--on-surface-variant);">
+              Interlaced video draws all odd scan lines (upper field) first, then returns to draw all even scan lines (lower field) in a second pass.
+            </p>
+          </div>
+
+          <!-- Technical Concepts -->
+          <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <div class="card">
+              <h3 class="subhead">Scan Lines, Frames &amp; Fields</h3>
+              <ul class="clean-list">
+                <li><strong>Scan Lines:</strong> Horizontal rows of pixels swept from left to right and top to bottom across a display.</li>
+                <li><strong>Frame:</strong> One complete still image in a video sequence.</li>
+                <li><strong>Fields (Upper &amp; Lower):</strong> In interlaced video, one frame is split into two half-images — the <em>upper (odd)</em> field and the <em>lower (even)</em> field — drawn in two separate passes.</li>
+              </ul>
+            </div>
+
+            <div class="card-grape">
+              <h3 class="subhead">Interlaced vs. Progressive Scan</h3>
+              <ul class="clean-list">
+                <li><strong>Interlaced:</strong> Draws an image in two passes (used by analog standards <strong>NTSC, PAL, and SECAM</strong>).</li>
+                <li><strong>Progressive (Non-Interlaced):</strong> Draws every scan line in a single top-to-bottom pass. Standard for computer displays and modern digital video — no field settings needed!</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Video CODECs Section -->
+        <div class="card-pink">
+          <div class="pill-row" style="justify-content: space-between; margin-bottom: var(--space-sm);">
+            <h3 class="subhead" style="margin: 0;">Video CODECs (Compressor / Decompressor)</h3>
+            <div class="pill-row">
+              <button type="button" class="pill-tab is-active" onclick="selectCodec('h264', this)">H.264 / MP4</button>
+              <button type="button" class="pill-tab" onclick="selectCodec('h265', this)">H.265 (HEVC)</button>
+              <button type="button" class="pill-tab" onclick="selectCodec('prores', this)">Apple ProRes</button>
+            </div>
+          </div>
+          <p id="codec-desc" style="margin: 0;">
+            Raw, uncompressed video takes up huge storage space. A <strong>CODEC</strong> compresses video data when saving or streaming and decompresses it for playback. <strong>H.264</strong> is the everyday universal standard for web video, YouTube, and mobile devices because it keeps file sizes small while preserving clear picture quality.
+          </p>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: 7.3 Broadcast Video Standards -->
+      <section class="slide" id="slide-4" aria-label="7.3 Broadcast Video Standards">
+        <div>
+          <h2 class="slide-heading">7.3 Broadcast Video <em>Standards</em></h2>
+          <p class="lead-text" style="margin-top: var(--space-xs);">
+            Before global digital streaming, television stations around the world adopted three main analog broadcast standards — <strong>NTSC</strong>, <strong>PAL</strong>, and <strong>SECAM</strong> — all of which use <strong>interlacing</strong>.
+          </p>
+        </div>
+
+        <div class="pill-row" role="group" aria-label="Select broadcast standard">
+          <button type="button" class="pill-tab is-active" onclick="selectBroadcast('ntsc', this)">NTSC (North America &amp; Japan)</button>
+          <button type="button" class="pill-tab" onclick="selectBroadcast('pal', this)">PAL (Malaysia, Europe &amp; Asia)</button>
+          <button type="button" class="pill-tab" onclick="selectBroadcast('secam', this)">SECAM (France &amp; Russia)</button>
+        </div>
+
+        <div class="grid-asymmetric">
+          <div class="card" id="broadcast-detail-card">
+            <div class="pill-row" style="justify-content: space-between; margin-bottom: var(--space-sm);">
+              <h3 class="subhead" id="bc-title" style="margin: 0;">NTSC — National Television System Committee</h3>
+              <span class="badge badge-pink" id="bc-badge">Interlaced Analog</span>
+            </div>
+            <p id="bc-summary" style="margin: 0 0 var(--space-md) 0;">
+              Developed in the United States as the first widely adopted color broadcast television system. It delivers smooth motion at a faster frame rate, though early receivers could experience slight color hue shifts.
+            </p>
+            <ul class="clean-list" id="bc-bullets">
+              <li><strong>Regions:</strong> USA, Canada, Mexico, Japan, South Korea, parts of South America.</li>
+              <li><strong>Scan Lines &amp; Frame Rate:</strong> 525 scan lines per frame at roughly 30 frames per second (60 interlaced fields per second).</li>
+              <li><strong>Color Handling:</strong> Encodes color phase directly; requires accurate receiver tuning to keep skin tones natural.</li>
+            </ul>
+          </div>
+
+          <div class="card-soft" style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <h3 class="subhead" style="margin: 0;">Conceptual Profile</h3>
+            <div>
+              <div class="pill-row" style="justify-content: space-between;">
+                <span class="label-text">Vertical Detail (Scan Lines)</span>
+                <strong id="bc-lines-label">525 lines</strong>
+              </div>
+              <div class="lollipop-track" style="margin-top: var(--space-xs);">
+                <div class="lollipop-fill is-pink" id="bc-lines-bar" style="width: 84%;"></div>
+              </div>
+            </div>
+            <div>
+              <div class="pill-row" style="justify-content: space-between;">
+                <span class="label-text">Frame Refresh Pace</span>
+                <strong id="bc-fps-label">~30 fps (60 fields/sec)</strong>
+              </div>
+              <div class="lollipop-track" style="margin-top: var(--space-xs);">
+                <div class="lollipop-fill is-grape" id="bc-fps-bar" style="width: 100%;"></div>
+              </div>
+            </div>
+            <div>
+              <div class="pill-row" style="justify-content: space-between;">
+                <span class="label-text">Color Signal Stability</span>
+                <strong id="bc-color-label">Manual / Auto Tint Sensitive</strong>
+              </div>
+              <div class="lollipop-track" style="margin-top: var(--space-xs);">
+                <div class="lollipop-fill" id="bc-color-bar" style="width: 68%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="sticker-table">
+            <thead>
+              <tr>
+                <th>Standard</th>
+                <th>Primary Regions</th>
+                <th>Scan &amp; Frame Pace</th>
+                <th>Key Distinction</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>NTSC</strong></td>
+                <td>North America, Japan, South Korea</td>
+                <td>525 lines • ~30 fps (interlaced)</td>
+                <td>Higher frame rate for smooth motion; narrower vertical resolution</td>
+              </tr>
+              <tr>
+                <td><strong>PAL</strong></td>
+                <td>Malaysia, UK, Europe, Australia, China</td>
+                <td>625 lines • 25 fps (interlaced)</td>
+                <td>Alternates color phase each line to cancel hue errors automatically</td>
+              </tr>
+              <tr>
+                <td><strong>SECAM</strong></td>
+                <td>France, Russia, Eastern Europe, parts of Africa</td>
+                <td>625 lines • 25 fps (interlaced)</td>
+                <td>Sends color sequentially with line memory; strong over long-range signals</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: 7.4 Analog Video and 7.5 Digital Video -->
+      <section class="slide" id="slide-5" aria-label="7.4 Analog Video and 7.5 Digital Video">
+        <div>
+          <h2 class="slide-heading">7.4 Analog Video and 7.5 <em>Digital</em> Video</h2>
+          <p class="lead-text" style="margin-top: var(--space-xs);">
+            Understanding how video evolved from continuous electrical waves on tape to exact binary data on computers explains why modern editing and sharing are so fast.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-tangerine">
+            <span class="badge badge-tangerine" style="margin-bottom: var(--space-sm);">7.4 Analog Video</span>
+            <h3 class="subhead">Continuous Electrical Signal</h3>
+            <p style="margin: 0;">
+              <strong>Analog video</strong> represents brightness and color as a continuous electrical wave whose voltage rises and falls smoothly to match the image. It is traditionally stored on magnetic tape (such as VHS) and degrades slightly each time it is copied.
+            </p>
+          </div>
+
+          <div class="card-sky">
+            <span class="badge badge-sky" style="margin-bottom: var(--space-sm);">7.5 Digital Video</span>
+            <h3 class="subhead">Discrete Binary Data</h3>
+            <p style="margin: 0;">
+              <strong>Digital video</strong> encodes every frame as discrete binary numbers (0s and 1s) representing individual pixels and colors. Stored on memory cards, drives, or discs, it can be copied endlessly without losing clarity.
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive Signal Visualizer -->
+        <div class="sim-box">
+          <div class="pill-row" style="justify-content: space-between;">
+            <strong style="font-size: 1rem;">Signal Copy Test: Analog Wave vs. Digital Binary</strong>
+            <div class="pill-row">
+              <button type="button" class="pill-tab is-active" id="sig-analog-btn" onclick="setSignalMode('analog')">Analog Wave</button>
+              <button type="button" class="pill-tab" id="sig-digital-btn" onclick="setSignalMode('digital')">Digital Stream</button>
+              <button type="button" class="btn btn-secondary" onclick="addCopyGeneration()" style="padding: var(--space-xs) var(--space-md);">Copy Video (+1 Gen)</button>
+              <button type="button" class="btn btn-soft" onclick="resetSignalGen()" style="padding: var(--space-xs) var(--space-md);">Reset</button>
+            </div>
+          </div>
+          <div class="canvas-frame" style="min-height: 150px; height: 150px;">
+            <canvas id="signal-canvas" aria-label="Visual comparison of analog waveform degradation vs digital signal stability"></canvas>
+          </div>
+          <p id="signal-caption" style="margin: 0; font-size: 0.9rem; color: var(--on-surface-variant);">
+            Generation 1 (Original): Clean continuous analog waveform. Click "Copy Video (+1 Gen)" to observe generation loss!
+          </p>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="table-wrap">
+          <table class="sticker-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>7.4 Analog Video</th>
+                <th>7.5 Digital Video</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Signal Representation</strong></td>
+                <td>Continuous electrical voltage wave</td>
+                <td>Discrete binary digits (0s and 1s)</td>
+              </tr>
+              <tr>
+                <td><strong>Copying Quality</strong></td>
+                <td>Degrades with every copy (generation loss / noise)</td>
+                <td>Exact clone every time with zero quality loss</td>
+              </tr>
+              <tr>
+                <td><strong>Editing Workflow</strong></td>
+                <td>Linear (must wind tape sequentially to find clips)</td>
+                <td>Non-linear (instant random access to any frame)</td>
+              </tr>
+              <tr>
+                <td><strong>Storage &amp; Sharing</strong></td>
+                <td>Bulky tapes; hard to duplicate or stream</td>
+                <td>Compact files; easily compressed and streamed online</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Reference YouTube Links -->
+        <div>
+          <h3 class="subhead">Recommended Video References (YouTube)</h3>
+          <div class="grid-2">
+            <div class="resource-card">
+              <div class="pill-row" style="justify-content: space-between;">
+                <span class="badge badge-pink">Video Reference 1</span>
+                <button type="button" class="btn btn-soft" onclick="copyVideoUrl('https://www.youtube.com/watch?v=Y5a43s0mXto', 'copy-status-1')" style="padding: var(--space-xs) var(--space-md); font-size: 0.85rem;">Copy URL</button>
+              </div>
+              <strong>Analog vs. Digital Video Concepts</strong>
+              <span class="url-chip">https://www.youtube.com/watch?v=Y5a43s0mXto</span>
+              <span class="status-note" id="copy-status-1" aria-live="polite"></span>
+            </div>
+
+            <div class="resource-card">
+              <div class="pill-row" style="justify-content: space-between;">
+                <span class="badge badge-grape">Video Reference 2</span>
+                <button type="button" class="btn btn-soft" onclick="copyVideoUrl('https://www.youtube.com/watch?v=ZWdT-6Ld71Q', 'copy-status-2')" style="padding: var(--space-xs) var(--space-md); font-size: 0.85rem;">Copy URL</button>
+              </div>
+              <strong>How Video Signals &amp; Formats Work</strong>
+              <span class="url-chip">https://www.youtube.com/watch?v=ZWdT-6Ld71Q</span>
+              <span class="status-note" id="copy-status-2" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: 7.6 Video Recording and Video Tapes -->
+      <section class="slide" id="slide-6" aria-label="7.6 Video Recording and Video Tapes">
+        <div>
+          <h2 class="slide-heading">7.6 Video Recording and <em>Video Tapes</em></h2>
+          <p class="lead-text" style="margin-top: var(--space-xs);">
+            Before solid-state memory cards, video was recorded onto magnetic tape cassettes of different sizes, signal separations, and quality tiers.
+          </p>
+        </div>
+
+        <!-- Interactive Tape Format Explorer -->
+        <div>
+          <div class="pill-row" role="group" aria-label="Select video tape format" style="margin-bottom: var(--space-md);">
+            <button type="button" class="pill-tab is-active" onclick="selectTape('vhs', this)">VHS</button>
+            <button type="button" class="pill-tab" onclick="selectTape('8mm', this)">8mm</button>
+            <button type="button" class="pill-tab" onclick="selectTape('svhs', this)">S-VHS</button>
+            <button type="button" class="pill-tab" onclick="selectTape('hi8', this)">Hi-8</button>
+            <button type="button" class="pill-tab" onclick="selectTape('betasp', this)">Beta-SP</button>
+            <button type="button" class="pill-tab" onclick="selectTape('minidv', this)">Mini DV Cassette</button>
+          </div>
+
+          <div class="grid-asymmetric">
+            <div class="card" id="tape-card">
+              <div class="pill-row" style="justify-content: space-between; margin-bottom: var(--space-sm);">
+                <h3 class="subhead" id="tape-title" style="margin: 0;">VHS (Video Home System)</h3>
+                <span class="badge badge-tangerine" id="tape-type">Analog Composite</span>
+              </div>
+              <p id="tape-desc" style="margin: 0 0 var(--space-md) 0;">
+                The classic 1/2-inch consumer tape cassette that brought home VCR recording to living rooms worldwide. Affordable and widely compatible, though with softer picture detail and noticeable wear over repeated playback.
+              </p>
+              <ul class="clean-list" id="tape-specs">
+                <li><strong>Tape Width:</strong> 1/2-inch magnetic tape in a large rectangular shell.</li>
+                <li><strong>Typical Use:</strong> Home movies, TV recording, and early educational distribution.</li>
+                <li><strong>Signal Quality:</strong> Basic analog composite (brightness and color combined).</li>
+              </ul>
+            </div>
+
+            <div class="card-soft" style="display: flex; flex-direction: column; gap: var(--space-md);">
+              <h3 class="subhead" style="margin: 0;">Format Characteristics</h3>
+              <div>
+                <div class="pill-row" style="justify-content: space-between;">
+                  <span class="label-text">Picture Sharpness</span>
+                  <strong id="tape-sharp-label">Standard Consumer</strong>
+                </div>
+                <div class="lollipop-track" style="margin-top: var(--space-xs);">
+                  <div class="lollipop-fill is-pink" id="tape-sharp-bar" style="width: 40%;"></div>
+                </div>
+              </div>
+              <div>
+                <div class="pill-row" style="justify-content: space-between;">
+                  <span class="label-text">Cassette Compactness</span>
+                  <strong id="tape-size-label">Large VCR Shell</strong>
+                </div>
+                <div class="lollipop-track" style="margin-top: var(--space-xs);">
+                  <div class="lollipop-fill" id="tape-size-bar" style="width: 30%;"></div>
+                </div>
+              </div>
+              <div class="card-pink" style="padding: var(--space-md);">
+                <strong style="display: block; margin-bottom: var(--space-xs);">Key Evolution Note</strong>
+                <span id="tape-note" style="font-size: 0.9rem;">Only <strong>Mini DV</strong> among these six formats stores <strong>digital</strong> binary video on tape; the other five store analog signals.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analog Line-In Digitization Pipeline -->
+        <div>
+          <h3 class="subhead">Analog Line-In Digitization Workflow</h3>
+          <p class="lead-text" style="margin-bottom: var(--space-md); font-size: 0.95rem;">
+            To preserve old analog tapes (VHS, 8mm, S-VHS, Hi-8, Beta-SP) on a computer, the analog signal must be played in real time through a capture interface:
+          </p>
+          <div class="pipeline-grid">
+            <div class="pipeline-step">
+              <span class="step-num">1</span>
+              <strong>Analog Playback</strong>
+              <span style="font-size: 0.9rem; color: var(--on-surface-variant);">VCR or camcorder plays the tape and sends continuous video &amp; audio out via RCA or S-Video cables.</span>
+            </div>
+            <div class="pipeline-step">
+              <span class="step-num">2</span>
+              <strong>Line-In Capture Device</strong>
+              <span style="font-size: 0.9rem; color: var(--on-surface-variant);">An Analog-to-Digital Converter (capture card or USB bridge) samples the electrical waves into binary numbers.</span>
+            </div>
+            <div class="pipeline-step">
+              <span class="step-num">3</span>
+              <strong>Capture Software</strong>
+              <span style="font-size: 0.9rem; color: var(--on-surface-variant);">The computer records the incoming digital stream onto the hard drive in real time.</span>
+            </div>
+            <div class="pipeline-step">
+              <span class="step-num">4</span>
+              <strong>Encoded Digital File</strong>
+              <span style="font-size: 0.9rem; color: var(--on-surface-variant);">A CODEC compresses the footage into an editable or shareable digital file (such as MP4).</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: 7.7 Shooting and Editing Video -->
+      <section class="slide" id="slide-7" aria-label="7.7 Shooting and Editing Video">
+        <div>
+          <h2 class="slide-heading">7.7 Shooting and <em>Editing</em> Video</h2>
+          <p class="lead-text" style="margin-top: var(--space-xs);">
+            Producing great multimedia video depends on capturing clean footage, transferring it efficiently, and balancing compression settings for your final audience.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <span class="badge badge-pink" style="margin-bottom: var(--space-sm);">1. Shooting</span>
+            <h3 class="subhead">Capture Clean Footage</h3>
+            <ul class="clean-list" style="font-size: 0.9375rem;">
+              <li>Use a tripod or stabilizer to avoid shaky frames.</li>
+              <li>Light the subject from the front rather than behind.</li>
+              <li>Record a few extra seconds before and after action for smooth transitions.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <span class="badge badge-sky" style="margin-bottom: var(--space-sm);">2. Transfer &amp; Capture</span>
+            <h3 class="subhead">Move Media to Computer</h3>
+            <ul class="clean-list" style="font-size: 0.9375rem;">
+              <li><strong>Analog tapes:</strong> Real-time line-in capture via converter box.</li>
+              <li><strong>Mini DV tape:</strong> Digital transfer over FireWire cable.</li>
+              <li><strong>SD / SSD cards:</strong> Direct, fast file copy via card reader.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <span class="badge badge-grape" style="margin-bottom: var(--space-sm);">3. Non-Linear Editing</span>
+            <h3 class="subhead">Assemble on a Timeline</h3>
+            <ul class="clean-list" style="font-size: 0.9375rem;">
+              <li>Trim unwanted pauses and arrange clips in any order.</li>
+              <li>Layer separate tracks for video, titles, voiceover, and music.</li>
+              <li>Export a final copy matched to the delivery platform.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Compression Considerations Explorer -->
+        <div class="sim-box">
+          <div class="pill-row" style="justify-content: space-between;">
+            <div>
+              <h3 class="subhead" style="margin: 0;">Compression Considerations by Delivery Target</h3>
+              <span style="font-size: 0.9rem; color: var(--on-surface-variant);">Choose a target to see how editors balance quality, bit rate, and file size conceptually:</span>
+            </div>
+            <div class="pill-row">
+              <button type="button" class="pill-tab is-active" onclick="selectDelivery('web', this)">Web &amp; Mobile Streaming</button>
+              <button type="button" class="pill-tab" onclick="selectDelivery('classroom', this)">Classroom Presentation</button>
+              <button type="button" class="pill-tab" onclick="selectDelivery('archive', this)">Editing Master Archive</button>
+            </div>
+          </div>
+
+          <div class="grid-asymmetric">
+            <div class="card" style="box-shadow: var(--shadow-sky);">
+              <strong id="deliv-title" style="font-size: 1.05rem; display: block; margin-bottom: var(--space-xs);">Web &amp; Mobile Streaming (e.g., MP4 / H.264)</strong>
+              <p id="deliv-desc" style="margin: 0 0 var(--space-sm) 0; font-size: 0.95rem;">
+                Uses strong <strong>inter-frame (temporal) compression</strong> — storing only the visual changes between neighboring frames instead of saving every full frame separately. Ideal for fast loading without buffering.
+              </p>
+              <span class="badge badge-positive" id="deliv-tip">Best balance of small file size and crisp playback</span>
+            </div>
+
+            <div class="card-soft" style="display: flex; flex-direction: column; gap: var(--space-sm);">
+              <div>
+                <div class="pill-row" style="justify-content: space-between;">
+                  <span class="label-text">Compression Strength</span>
+                  <strong id="deliv-comp-val">High</strong>
+                </div>
+                <div class="lollipop-track" style="margin-top: var(--space-xs);">
+                  <div class="lollipop-fill is-pink" id="deliv-comp-bar" style="width: 85%;"></div>
+                </div>
+              </div>
+              <div>
+                <div class="pill-row" style="justify-content: space-between;">
+                  <span class="label-text">Visual Fidelity</span>
+                  <strong id="deliv-qual-val">Good &amp; Consistent</strong>
+                </div>
+                <div class="lollipop-track" style="margin-top: var(--space-xs);">
+                  <div class="lollipop-fill" id="deliv-qual-bar" style="width: 75%;"></div>
+                </div>
+              </div>
+              <div>
+                <div class="pill-row" style="justify-content: space-between;">
+                  <span class="label-text">Storage File Size</span>
+                  <strong id="deliv-size-val">Small (Easy to Share)</strong>
+                </div>
+                <div class="lollipop-track" style="margin-top: var(--space-xs);">
+                  <div class="lollipop-fill is-grape" id="deliv-size-bar" style="width: 28%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: Quick Review Quiz -->
+      <section class="slide" id="slide-8" aria-label="Chapter 7 Quick Review">
+        <div class="pill-row" style="justify-content: space-between;">
+          <div>
+            <h2 class="slide-heading">Chapter 7 Quick <em>Review</em></h2>
+            <p class="lead-text" style="margin-top: var(--space-xs);">
+              Test your understanding of video, animation, scan mechanics, broadcast standards, and tape formats.
+            </p>
+          </div>
+          <button type="button" class="btn btn-soft" onclick="resetQuiz()">Reset Answers</button>
+        </div>
+
+        <div id="quiz-container" style="display: flex; flex-direction: column; gap: var(--space-md);"></div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Slide Controls -->
+    <nav class="deck-controls" aria-label="Slide Navigation">
+      <button type="button" class="btn btn-soft" id="btn-prev" onclick="prevSlide()">← Previous</button>
+
+      <div class="slide-dots" id="slide-dots" role="tablist" aria-label="Choose a slide">
+        <button type="button" class="slide-dot-btn is-active" onclick="goToSlide(0)" aria-label="Slide 1: Overview">1</button>
+        <button type="button" class="slide-dot-btn" onclick="goToSlide(1)" aria-label="Slide 2: Video vs Animation">2</button>
+        <button type="button" class="slide-dot-btn" onclick="goToSlide(2)" aria-label="Slide 3: 7.2 How Video Works">3</button>
+        <button type="button" class="slide-dot-btn" onclick="goToSlide(3)" aria-label="Slide 4: 7.3 Broadcast Standards">4</button>
+        <button type="button" class="slide-dot-btn" onclick="goToSlide(4)" aria-label="Slide 5: 7.4 Analog and 7.5 Digital Video">5</button>
+        <button type="button" class="slide-dot-btn" onclick="goToSlide(5)" aria-label="Slide 6: 7.6 Video Recording and Tapes">6</button>
+        <button type="button" class="slide-dot-btn" onclick="goToSlide(6)" aria-label="Slide 7: 7.7 Shooting and Editing Video">7</button>
+        <button type="button" class="slide-dot-btn" onclick="goToSlide(7)" aria-label="Slide 8: Quick Review">8</button>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="btn-next" onclick="nextSlide()">Next →</button>
+    </nav>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const TOTAL_SLIDES = 8;
+    let currentSlide = 0;
+
+    // Slide 3 Scan Simulator State
+    let scanMode = 'interlaced';
+    let scanSlow = true;
+    let scanLineIndex = 0;
+    let scanPass = 0;
+    let scanAnimId = null;
+    let lastScanTick = 0;
+
+    // Slide 5 Signal Simulator State
+    let signalMode = 'analog';
+    let signalGeneration = 1;
+    let signalPhase = 0;
+    let signalAnimId = null;
+
+    // Quiz State
+    let quizSelections = {};
+
+    const CODEC_INFO = {
+      h264: `Raw, uncompressed video takes up huge storage space. A <strong>CODEC</strong> compresses video data when saving or streaming and decompresses it for playback. <strong>H.264</strong> is the everyday universal standard for web video, YouTube, and mobile devices because it keeps file sizes small while preserving clear picture quality.`,
+      h265: `<strong>H.265 (HEVC)</strong> is a newer high-efficiency CODEC designed for high-definition and 4K video. It delivers roughly the same visual clarity as H.264 in an even smaller file size, making it popular for modern smartphones and 4K streaming.`,
+      prores: `<strong>Apple ProRes</strong> uses lighter compression that preserves every single frame independently (intra-frame). Video editors love it during production because timelines scrub smoothly without taxing the computer processor, before exporting a final compact MP4.`
+    };
+
+    const BROADCAST_DATA = {
+      ntsc: {
+        title: `NTSC — National Television System Committee`,
+        badge: `Interlaced Analog`,
+        summary: `Developed in the United States as the first widely adopted color broadcast television system. It delivers smooth motion at a faster frame rate, though early receivers could experience slight color hue shifts.`,
+        bullets: [
+          `<strong>Regions:</strong> USA, Canada, Mexico, Japan, South Korea, parts of South America.`,
+          `<strong>Scan Lines &amp; Frame Rate:</strong> 525 scan lines per frame at roughly 30 frames per second (60 interlaced fields per second).`,
+          `<strong>Color Handling:</strong> Encodes color phase directly; requires accurate receiver tuning to keep skin tones natural.`
+        ],
+        linesLabel: `525 lines`,
+        linesPct: 84,
+        fpsLabel: `~30 fps (60 fields/sec)`,
+        fpsPct: 100,
+        colorLabel: `Tint-Sensitive Phase`,
+        colorPct: 68
+      },
+      pal: {
+        title: `PAL — Phase Alternating Line`,
+        badge: `Interlaced Analog`,
+        summary: `Adopted across Malaysia, Europe, Australia, and much of Asia. PAL flips the color signal phase on every alternating line so transmission hue errors cancel each other out automatically.`,
+        bullets: [
+          `<strong>Regions:</strong> Malaysia, Singapore, UK, Western Europe, Australia, China, India.`,
+          `<strong>Scan Lines &amp; Frame Rate:</strong> 625 scan lines per frame at 25 frames per second (50 interlaced fields per second).`,
+          `<strong>Color Handling:</strong> Self-correcting alternating phase yields more accurate, consistent colors than NTSC.`
+        ],
+        linesLabel: `625 lines`,
+        linesPct: 100,
+        fpsLabel: `25 fps (50 fields/sec)`,
+        fpsPct: 83,
+        colorLabel: `Auto-Corrected Color`,
+        colorPct: 92
+      },
+      secam: {
+        title: `SECAM — Sequential Color with Memory`,
+        badge: `Interlaced Analog`,
+        summary: `Developed in France and widely adopted across Eastern Europe and parts of Africa. Instead of sending two color signals together, SECAM transmits them one after another and uses receiver memory to combine them.`,
+        bullets: [
+          `<strong>Regions:</strong> France, Russia, Eastern Europe, parts of the Middle East and Africa.`,
+          `<strong>Scan Lines &amp; Frame Rate:</strong> 625 scan lines per frame at 25 frames per second (50 interlaced fields per second).`,
+          `<strong>Color Handling:</strong> Very resistant to broadcast interference over long distances, though harder to mix directly in studio editing.`
+        ],
+        linesLabel: `625 lines`,
+        linesPct: 100,
+        fpsLabel: `25 fps (50 fields/sec)`,
+        fpsPct: 83,
+        colorLabel: `Interference-Resistant`,
+        colorPct: 88
+      }
+    };
+
+    const TAPE_DATA = {
+      vhs: {
+        title: `VHS (Video Home System)`,
+        type: `Analog Composite`,
+        desc: `The classic 1/2-inch consumer tape cassette that brought home VCR recording to living rooms worldwide. Affordable and widely compatible, though with softer picture detail and noticeable wear over repeated playback.`,
+        specs: [
+          `<strong>Tape Width:</strong> 1/2-inch magnetic tape in a large rectangular shell.`,
+          `<strong>Typical Use:</strong> Home movies, TV recording, and early educational distribution.`,
+          `<strong>Signal Quality:</strong> Basic analog composite (brightness and color combined).`
+        ],
+        sharpLabel: `Standard Consumer`,
+        sharpPct: 40,
+        sizeLabel: `Large VCR Shell`,
+        sizePct: 30
+      },
+      '8mm': {
+        title: `8mm (Video8)`,
+        type: `Analog Compact`,
+        desc: `Introduced to shrink handheld camcorders for families and travelers. Its narrower 8mm tape offered picture quality comparable to VHS inside a cassette roughly the size of an audio tape.`,
+        specs: [
+          `<strong>Tape Width:</strong> 8mm narrow magnetic tape.`,
+          `<strong>Typical Use:</strong> Compact consumer camcorders during the late 1980s and 1990s.`,
+          `<strong>Signal Quality:</strong> Comparable to standard VHS with better audio track options.`
+        ],
+        sharpLabel: `Standard Compact`,
+        sharpPct: 44,
+        sizeLabel: `Pocket Cassette`,
+        sizePct: 78
+      },
+      svhs: {
+        title: `S-VHS (Super VHS)`,
+        type: `Analog Y/C Separated`,
+        desc: `An upgraded 1/2-inch tape format that kept brightness (luminance) and color (chrominance) signals separate via S-Video cables, delivering noticeably sharper edges for prosumer and school studios.`,
+        specs: [
+          `<strong>Tape Width:</strong> 1/2-inch high-grade magnetic tape.`,
+          `<strong>Typical Use:</strong> Prosumer camcorders, local television, and multimedia labs.`,
+          `<strong>Signal Quality:</strong> Separated luminance &amp; chrominance for sharper detail than VHS.`
+        ],
+        sharpLabel: `Enhanced Prosumer`,
+        sharpPct: 68,
+        sizeLabel: `Large VCR Shell`,
+        sizePct: 30
+      },
+      hi8: {
+        title: `Hi-8 (High-Band 8mm)`,
+        type: `Analog High-Band`,
+        desc: `The high-resolution upgrade to 8mm tape, using higher-frequency recording and S-Video signal separation. It became a favorite for documentary makers and students before digital camcorders arrived.`,
+        specs: [
+          `<strong>Tape Width:</strong> 8mm metal-particle or evaporated tape.`,
+          `<strong>Typical Use:</strong> Independent video production, events, and student projects.`,
+          `<strong>Signal Quality:</strong> High-band analog matching S-VHS sharpness in a small cassette.`
+        ],
+        sharpLabel: `High-Band Analog`,
+        sharpPct: 70,
+        sizeLabel: `Pocket Cassette`,
+        sizePct: 78
+      },
+      betasp: {
+        title: `Beta-SP (Betacam SP)`,
+        type: `Broadcast Component Analog`,
+        desc: `The gold-standard 1/2-inch analog tape used by television news crews and professional broadcast studios. It stored component color separately and withstood heavy studio editing.`,
+        specs: [
+          `<strong>Tape Width:</strong> 1/2-inch professional metal-particle cassette.`,
+          `<strong>Typical Use:</strong> Broadcast TV stations, news gathering, and studio mastering.`,
+          `<strong>Signal Quality:</strong> Broadcast-grade analog component video with superior color fidelity.`
+        ],
+        sharpLabel: `Broadcast Studio Grade`,
+        sharpPct: 86,
+        sizeLabel: `Pro Broadcast Shell`,
+        sizePct: 45
+      },
+      minidv: {
+        title: `Mini DV Cassette`,
+        type: `Digital Tape`,
+        desc: `A tiny cassette that recorded <strong>digital</strong> binary video directly onto magnetic tape. Footage transferred cleanly to computers over FireWire (IEEE 1394) without needing analog capture conversion.`,
+        specs: [
+          `<strong>Tape Width:</strong> Ultra-compact 1/4-inch (6.35mm) digital tape.`,
+          `<strong>Typical Use:</strong> Digital camcorders bridging tape recording and desktop editing.`,
+          `<strong>Signal Quality:</strong> Crisp digital recording with zero analog generation loss on transfer.`
+        ],
+        sharpLabel: `Crisp Digital SD`,
+        sharpPct: 94,
+        sizeLabel: `Ultra-Compact Cassette`,
+        sizePct: 95
+      }
+    };
+
+    const DELIVERY_DATA = {
+      web: {
+        title: `Web &amp; Mobile Streaming (e.g., MP4 / H.264)`,
+        desc: `Uses strong <strong>inter-frame (temporal) compression</strong> — storing only the visual changes between neighboring frames instead of saving every full frame separately. Ideal for fast loading without buffering.`,
+        tip: `Best balance of small file size and crisp playback`,
+        compVal: `High`,
+        compPct: 85,
+        qualVal: `Good &amp; Consistent`,
+        qualPct: 76,
+        sizeVal: `Small (Easy to Share)`,
+        sizePct: 28
+      },
+      classroom: {
+        title: `Classroom Presentation / Offline Playback`,
+        desc: `Uses moderate compression with higher bit rate so text overlays, diagrams, and sharp edges stay clean on large projectors without needing an internet connection.`,
+        tip: `Reliable local playback with sharp on-screen text`,
+        compVal: `Moderate`,
+        compPct: 58,
+        qualVal: `Very Sharp`,
+        qualPct: 88,
+        sizeVal: `Medium`,
+        sizePct: 55
+      },
+      archive: {
+        title: `Editing Master Archive (e.g., ProRes / Intra-Frame)`,
+        desc: `Uses light <strong>intra-frame (spatial) compression</strong> where every frame is saved independently. Preserves maximum color and detail for future re-editing without generational degradation.`,
+        tip: `Maximum editing flexibility and archival preservation`,
+        compVal: `Low (Light Compression)`,
+        compPct: 24,
+        qualVal: `Studio Master Quality`,
+        qualPct: 98,
+        sizeVal: `Very Large`,
+        sizePct: 92
+      }
+    };
+
+    const QUIZ_QUESTIONS = [
+      {
+        id: `q1`,
+        prompt: `1. What is the key difference between Video and Animation?`,
+        options: [
+          `Video captures real-world scenes with a camera, while animation builds motion from drawn or computer-generated frames.`,
+          `Video always uses 3D models, while animation only uses live actors.`,
+          `Video has no frames, while animation uses 60 frames per hour.`
+        ],
+        correct: 0,
+        explanation: `Video records real-world motion through a camera lens, whereas animation creates the illusion of motion from artist-drawn, sculpted, or computer-generated frames.`
+      },
+      {
+        id: `q2`,
+        prompt: `2. How does interlaced video display a single frame on screen?`,
+        options: [
+          `It draws every scan line from top to bottom in one single pass.`,
+          `It draws the frame in two separate passes: an upper (odd) field and a lower (even) field.`,
+          `It only draws the center pixels and skips the edges.`
+        ],
+        correct: 1,
+        explanation: `Interlaced video divides each frame into two fields (upper and lower) and draws them in two passes, while progressive scan draws all lines in a single pass.`
+      },
+      {
+        id: `q3`,
+        prompt: `3. Which broadcast television standard is used in Malaysia and much of Europe, featuring 625 lines at 25 frames per second?`,
+        options: [
+          `NTSC`,
+          `PAL`,
+          `Mini DV`
+        ],
+        correct: 1,
+        explanation: `PAL (Phase Alternating Line) uses 625 scan lines at 25 fps and alternates the color phase every line to maintain accurate color.`
+      },
+      {
+        id: `q4`,
+        prompt: `4. Why does copying an analog VHS tape multiple times reduce picture quality?`,
+        options: [
+          `Analog signals are continuous waves that pick up electrical noise and distortion with each copy (generation loss).`,
+          `VHS tapes automatically delete half their scan lines on playback.`,
+          `Digital CODECs refuse to read VHS cassettes.`
+        ],
+        correct: 0,
+        explanation: `Analog video suffers from generation loss because each copy duplicates and amplifies signal noise, unlike digital video which copies exact 0s and 1s.`
+      },
+      {
+        id: `q5`,
+        prompt: `5. Among VHS, 8mm, S-VHS, Hi-8, Beta-SP, and Mini DV, which tape format records digital video directly?`,
+        options: [
+          `Beta-SP`,
+          `Hi-8`,
+          `Mini DV Cassette`
+        ],
+        correct: 2,
+        explanation: `Mini DV stores digital binary video directly onto compact tape, whereas VHS, 8mm, S-VHS, Hi-8, and Beta-SP are analog tape formats.`
+      }
+    ];
+
+    function updateSlideUI() {
+      const slides = document.querySelectorAll('.slide');
+      slides.forEach(function (slide, idx) {
+        if (idx === currentSlide) {
+          slide.classList.add('is-active');
+          slide.scrollTop = 0;
+        } else {
+          slide.classList.remove('is-active');
+        }
+      });
+
+      const counter = document.getElementById('slide-counter');
+      if (counter) {
+        counter.textContent = `Slide ${currentSlide + 1} of ${TOTAL_SLIDES}`;
+      }
+
+      const prevBtn = document.getElementById('btn-prev');
+      const nextBtn = document.getElementById('btn-next');
+      if (prevBtn) prevBtn.disabled = currentSlide === 0;
+      if (nextBtn) {
+        nextBtn.disabled = currentSlide === TOTAL_SLIDES - 1;
+        nextBtn.textContent = currentSlide === TOTAL_SLIDES - 1 ? `End of Deck` : `Next →`;
+      }
+
+      const dots = document.querySelectorAll('.slide-dot-btn');
+      dots.forEach(function (dot, idx) {
+        if (idx === currentSlide) {
+          dot.classList.add('is-active');
+          dot.setAttribute('aria-current', 'page');
+        } else {
+          dot.classList.remove('is-active');
+          dot.removeAttribute('aria-current');
+        }
+      });
+
+      // Manage canvas simulations cleanly when entering/leaving Slides 3 and 5
+      if (currentSlide === 2) {
+        startScanLoop();
+      } else {
+        stopScanLoop();
+      }
+
+      if (currentSlide === 4) {
+        startSignalLoop();
+      } else {
+        stopSignalLoop();
+      }
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= TOTAL_SLIDES) return;
+      currentSlide = index;
+      updateSlideUI();
+      saveState();
+    }
+
+    function nextSlide() {
+      if (currentSlide < TOTAL_SLIDES - 1) {
+        goToSlide(currentSlide + 1);
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        goToSlide(currentSlide - 1);
+      }
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', function (e) {
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    // Slide 2: Video vs Animation Filter
+    function filterVideoAnim(group, btn) {
+      const row = btn ? btn.parentElement : null;
+      if (row) {
+        row.querySelectorAll('.pill-tab').forEach(function (t) {
+          t.classList.remove('is-active');
+        });
+      }
+      if (btn) btn.classList.add('is-active');
+
+      const table = document.getElementById('video-anim-table');
+      if (!table) return;
+      table.querySelectorAll('tbody tr').forEach(function (tr) {
+        if (group === 'all' || tr.dataset.group === group) {
+          tr.style.display = '';
+        } else {
+          tr.style.display = 'none';
+        }
+      });
+    }
+
+    // Slide 3: Interlaced vs Progressive Scan Simulator
+    function setScanMode(mode) {
+      scanMode = mode;
+      scanLineIndex = 0;
+      scanPass = 0;
+
+      const btnI = document.getElementById('btn-interlaced');
+      const btnP = document.getElementById('btn-progressive');
+      const badge = document.getElementById('scan-mode-badge');
+      const cap = document.getElementById('scan-caption');
+
+      if (btnI) btnI.classList.toggle('is-active', mode === 'interlaced');
+      if (btnP) btnP.classList.toggle('is-active', mode === 'progressive');
+
+      if (badge) {
+        badge.textContent = mode === 'interlaced'
+          ? `Interlaced: Field 1 (Odd) & Field 2 (Even)`
+          : `Progressive: Single Pass Top-to-Bottom`;
+      }
+      if (cap) {
+        cap.textContent = mode === 'interlaced'
+          ? `Interlaced video draws all odd scan lines (upper field) first, then returns to draw all even scan lines (lower field) in a second pass.`
+          : `Progressive scan draws every horizontal scan line smoothly in one single top-to-bottom pass — ideal for digital computer screens.`;
+      }
+    }
+
+    function toggleScanSpeed() {
+      scanSlow = !scanSlow;
+      const btn = document.getElementById('btn-scan-speed');
+      if (btn) {
+        btn.textContent = scanSlow ? `Slow Motion: On` : `Slow Motion: Off`;
+      }
+    }
+
+    function startScanLoop() {
+      stopScanLoop();
+      const canvas = document.getElementById('scan-canvas');
+      if (!canvas) return;
+
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(300, Math.floor(rect.width || 460));
+      canvas.height = Math.max(180, Math.floor(rect.height || 210));
+      lastScanTick = performance.now();
+
+      function tick(now) {
+        const interval = scanSlow ? 110 : 28;
+        if (now - lastScanTick >= interval) {
+          lastScanTick = now;
+          const totalLines = 16;
+          scanLineIndex += 1;
+          if (scanMode === 'interlaced') {
+            if (scanLineIndex >= totalLines / 2) {
+              scanLineIndex = 0;
+              scanPass = scanPass === 0 ? 1 : 0;
+            }
+          } else {
+            if (scanLineIndex >= totalLines) {
+              scanLineIndex = 0;
+            }
+          }
+          drawScanCanvas(canvas, totalLines);
+        }
+        scanAnimId = requestAnimationFrame(tick);
+      }
+
+      drawScanCanvas(canvas, 16);
+      scanAnimId = requestAnimationFrame(tick);
+    }
+
+    function stopScanLoop() {
+      if (scanAnimId !== null) {
+        cancelAnimationFrame(scanAnimId);
+        scanAnimId = null;
+      }
+    }
+
+    function getTokenColor(tokenName) {
+      return getComputedStyle(document.documentElement).getPropertyValue(tokenName).trim();
+    }
+
+    function drawScanCanvas(canvas, totalLines) {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const w = canvas.width;
+      const h = canvas.height;
+      const bgCol = getTokenColor('--on-surface');
+      const activeCol = getTokenColor('--primary-container');
+      const oddCol = getTokenColor('--data-3');
+      const evenCol = getTokenColor('--data-1');
+      const idleCol = getTokenColor('--canvas-track');
+      const whiteCol = getTokenColor('--surface-container-low');
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = bgCol;
+      ctx.fillRect(0, 0, w, h);
+
+      const padX = 24;
+      const padY = 18;
+      const lineAreaH = h - padY * 2;
+      const stepY = lineAreaH / totalLines;
+
+      let activeLine = 0;
+      if (scanMode === 'interlaced') {
+        activeLine = scanLineIndex * 2 + scanPass;
+      } else {
+        activeLine = scanLineIndex;
+      }
+
+      for (let i = 0; i < totalLines; i++) {
+        const y = padY + i * stepY + stepY * 0.5;
+        const isOdd = i % 2 === 0;
+        let drawn = false;
+
+        if (scanMode === 'interlaced') {
+          if (scanPass === 0 && isOdd && i <= activeLine) drawn = true;
+          if (scanPass === 1) {
+            if (isOdd) drawn = true;
+            if (!isOdd && i <= activeLine) drawn = true;
+          }
+        } else {
+          drawn = i <= activeLine;
+        }
+
+        ctx.beginPath();
+        ctx.lineCap = 'round';
+        ctx.lineWidth = i === activeLine ? 6 : 4;
+        ctx.moveTo(padX, y);
+        ctx.lineTo(w - padX, y);
+
+        if (i === activeLine) {
+          ctx.strokeStyle = activeCol;
+        } else if (drawn) {
+          ctx.strokeStyle = scanMode === 'interlaced'
+            ? (isOdd ? oddCol : evenCol)
+            : oddCol;
+        } else {
+          ctx.strokeStyle = idleCol;
+        }
+        ctx.stroke();
+
+        // Subtle scan beam dot on current line
+        if (i === activeLine) {
+          ctx.beginPath();
+          ctx.arc(w - padX, y, 5, 0, Math.PI * 2);
+          ctx.fillStyle = whiteCol;
+          ctx.fill();
+        }
+      }
+
+      // Overlay mode label inside canvas
+      ctx.fillStyle = whiteCol;
+      ctx.font = `700 12px "DM Sans", sans-serif`;
+      const label = scanMode === 'interlaced'
+        ? (scanPass === 0 ? `Pass 1: Upper Field (Odd Lines)` : `Pass 2: Lower Field (Even Lines)`)
+        : `Single Pass: Progressive Lines 1–${totalLines}`;
+      ctx.fillText(label, padX, h - 8);
+    }
+
+    // Slide 3: CODEC Selector
+    function selectCodec(key, btn) {
+      const parent = btn ? btn.parentElement : null;
+      if (parent) {
+        parent.querySelectorAll('.pill-tab').forEach(function (t) {
+          t.classList.remove('is-active');
+        });
+      }
+      if (btn) btn.classList.add('is-active');
+
+      const descEl = document.getElementById('codec-desc');
+      if (descEl && CODEC_INFO[key]) {
+        descEl.innerHTML = CODEC_INFO[key];
+      }
+    }
+
+    // Slide 4: Broadcast Standard Selector
+    function selectBroadcast(key, btn) {
+      const parent = btn ? btn.parentElement : null;
+      if (parent) {
+        parent.querySelectorAll('.pill-tab').forEach(function (t) {
+          t.classList.remove('is-active');
+        });
+      }
+      if (btn) btn.classList.add('is-active');
+
+      const data = BROADCAST_DATA[key];
+      if (!data) return;
+
+      const titleEl = document.getElementById('bc-title');
+      const badgeEl = document.getElementById('bc-badge');
+      const sumEl = document.getElementById('bc-summary');
+      const bulletsEl = document.getElementById('bc-bullets');
+      const linesLabel = document.getElementById('bc-lines-label');
+      const linesBar = document.getElementById('bc-lines-bar');
+      const fpsLabel = document.getElementById('bc-fps-label');
+      const fpsBar = document.getElementById('bc-fps-bar');
+      const colorLabel = document.getElementById('bc-color-label');
+      const colorBar = document.getElementById('bc-color-bar');
+
+      if (titleEl) titleEl.textContent = data.title;
+      if (badgeEl) badgeEl.textContent = data.badge;
+      if (sumEl) sumEl.textContent = data.summary;
+      if (bulletsEl) {
+        bulletsEl.innerHTML = data.bullets.map(function (b) {
+          return `<li>${b}</li>`;
+        }).join('');
+      }
+      if (linesLabel) linesLabel.textContent = data.linesLabel;
+      if (linesBar) linesBar.style.width = `${data.linesPct}%`;
+      if (fpsLabel) fpsLabel.textContent = data.fpsLabel;
+      if (fpsBar) fpsBar.style.width = `${data.fpsPct}%`;
+      if (colorLabel) colorLabel.textContent = data.colorLabel;
+      if (colorBar) colorBar.style.width = `${data.colorPct}%`;
+    }
+
+    // Slide 5: Analog vs Digital Signal Visualizer
+    function setSignalMode(mode) {
+      signalMode = mode;
+      const btnA = document.getElementById('sig-analog-btn');
+      const btnD = document.getElementById('sig-digital-btn');
+      if (btnA) btnA.classList.toggle('is-active', mode === 'analog');
+      if (btnD) btnD.classList.toggle('is-active', mode === 'digital');
+      updateSignalCaption();
+    }
+
+    function addCopyGeneration() {
+      if (signalGeneration < 6) {
+        signalGeneration += 1;
+      }
+      updateSignalCaption();
+    }
+
+    function resetSignalGen() {
+      signalGeneration = 1;
+      updateSignalCaption();
+    }
+
+    function updateSignalCaption() {
+      const cap = document.getElementById('signal-caption');
+      if (!cap) return;
+      if (signalMode === 'analog') {
+        cap.textContent = signalGeneration === 1
+          ? `Generation 1 (Original Analog): Smooth continuous electrical wave. Click "Copy Video (+1 Gen)" to simulate tape copying.`
+          : `Generation ${signalGeneration} (Copied Analog): Signal noise and distortion accumulate with every copy!`;
+      } else {
+        cap.textContent = signalGeneration === 1
+          ? `Generation 1 (Original Digital): Discrete binary 0s and 1s. Click "Copy Video (+1 Gen)" to compare cloning.`
+          : `Generation ${signalGeneration} (Copied Digital): Exact binary clone — 100% identical quality with zero noise!`;
+      }
+    }
+
+    function startSignalLoop() {
+      stopSignalLoop();
+      const canvas = document.getElementById('signal-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(300, Math.floor(rect.width || 640));
+      canvas.height = Math.max(130, Math.floor(rect.height || 150));
+
+      function draw() {
+        signalPhase += 0.05;
+        drawSignalCanvas(canvas);
+        signalAnimId = requestAnimationFrame(draw);
+      }
+      signalAnimId = requestAnimationFrame(draw);
+    }
+
+    function stopSignalLoop() {
+      if (signalAnimId !== null) {
+        cancelAnimationFrame(signalAnimId);
+        signalAnimId = null;
+      }
+    }
+
+    function drawSignalCanvas(canvas) {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const w = canvas.width;
+      const h = canvas.height;
+      const bgCol = getTokenColor('--on-surface');
+      const trackCol = getTokenColor('--canvas-track');
+      const analogCol = getTokenColor('--data-4');
+      const digitalCol = getTokenColor('--data-3');
+      const whiteCol = getTokenColor('--surface-container-low');
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = bgCol;
+      ctx.fillRect(0, 0, w, h);
+
+      // Center guide line
+      ctx.beginPath();
+      ctx.strokeStyle = trackCol;
+      ctx.lineWidth = 1.5;
+      ctx.moveTo(16, h / 2);
+      ctx.lineTo(w - 16, h / 2);
+      ctx.stroke();
+
+      const amp = h * 0.28;
+      const midY = h / 2;
+
+      if (signalMode === 'analog') {
+        ctx.beginPath();
+        ctx.strokeStyle = analogCol;
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        const noiseAmp = (signalGeneration - 1) * 5.5;
+        for (let x = 20; x <= w - 20; x += 4) {
+          const jitter = noiseAmp > 0 ? Math.sin(x * 0.43 + signalPhase * 3.1) * noiseAmp * 0.7 + Math.cos(x * 0.91) * noiseAmp * 0.45 : 0;
+          const y = midY + Math.sin(x * 0.032 - signalPhase) * amp + jitter;
+          if (x === 20) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.strokeStyle = digitalCol;
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        const step = 28;
+        let prevY = midY;
+        for (let x = 20; x <= w - 20; x += step) {
+          const bit = Math.sin(x * 0.032 - signalPhase) >= 0 ? -1 : 1;
+          const y = midY + bit * amp;
+          if (x === 20) {
+            ctx.moveTo(x, y);
+          } else {
+            ctx.lineTo(x, prevY);
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(Math.min(x + step, w - 20), y);
+          prevY = y;
+        }
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = whiteCol;
+      ctx.font = `700 12px "DM Sans", sans-serif`;
+      const tag = signalMode === 'analog'
+        ? `Analog Continuous Signal • Generation ${signalGeneration}`
+        : `Digital Discrete Binary (0 / 1) • Generation ${signalGeneration}`;
+      ctx.fillText(tag, 20, 20);
+    }
+
+    // Copy Video URL helper (sandbox-safe)
+    function copyVideoUrl(url, statusId) {
+      const statusEl = document.getElementById(statusId);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () {
+          if (statusEl) statusEl.textContent = `Copied to clipboard!`;
+        }).catch(function () {
+          if (statusEl) statusEl.textContent = `Select and copy the URL text above.`;
+        });
+      } else if (statusEl) {
+        statusEl.textContent = `Select and copy the URL text above.`;
+      }
+    }
+
+    // Slide 6: Tape Format Selector
+    function selectTape(key, btn) {
+      const parent = btn ? btn.parentElement : null;
+      if (parent) {
+        parent.querySelectorAll('.pill-tab').forEach(function (t) {
+          t.classList.remove('is-active');
+        });
+      }
+      if (btn) btn.classList.add('is-active');
+
+      const data = TAPE_DATA[key];
+      if (!data) return;
+
+      const titleEl = document.getElementById('tape-title');
+      const typeEl = document.getElementById('tape-type');
+      const descEl = document.getElementById('tape-desc');
+      const specsEl = document.getElementById('tape-specs');
+      const sharpLabel = document.getElementById('tape-sharp-label');
+      const sharpBar = document.getElementById('tape-sharp-bar');
+      const sizeLabel = document.getElementById('tape-size-label');
+      const sizeBar = document.getElementById('tape-size-bar');
+
+      if (titleEl) titleEl.textContent = data.title;
+      if (typeEl) {
+        typeEl.textContent = data.type;
+        typeEl.className = key === 'minidv' ? `badge badge-positive` : `badge badge-tangerine`;
+      }
+      if (descEl) descEl.innerHTML = data.desc;
+      if (specsEl) {
+        specsEl.innerHTML = data.specs.map(function (s) {
+          return `<li>${s}</li>`;
+        }).join('');
+      }
+      if (sharpLabel) sharpLabel.textContent = data.sharpLabel;
+      if (sharpBar) sharpBar.style.width = `${data.sharpPct}%`;
+      if (sizeLabel) sizeLabel.textContent = data.sizeLabel;
+      if (sizeBar) sizeBar.style.width = `${data.sizePct}%`;
+    }
+
+    // Slide 7: Delivery Target Selector
+    function selectDelivery(key, btn) {
+      const parent = btn ? btn.parentElement : null;
+      if (parent) {
+        parent.querySelectorAll('.pill-tab').forEach(function (t) {
+          t.classList.remove('is-active');
+        });
+      }
+      if (btn) btn.classList.add('is-active');
+
+      const data = DELIVERY_DATA[key];
+      if (!data) return;
+
+      const titleEl = document.getElementById('deliv-title');
+      const descEl = document.getElementById('deliv-desc');
+      const tipEl = document.getElementById('deliv-tip');
+      const compVal = document.getElementById('deliv-comp-val');
+      const compBar = document.getElementById('deliv-comp-bar');
+      const qualVal = document.getElementById('deliv-qual-val');
+      const qualBar = document.getElementById('deliv-qual-bar');
+      const sizeVal = document.getElementById('deliv-size-val');
+      const sizeBar = document.getElementById('deliv-size-bar');
+
+      if (titleEl) titleEl.innerHTML = data.title;
+      if (descEl) descEl.innerHTML = data.desc;
+      if (tipEl) tipEl.textContent = data.tip;
+      if (compVal) compVal.textContent = data.compVal;
+      if (compBar) compBar.style.width = `${data.compPct}%`;
+      if (qualVal) qualVal.innerHTML = data.qualVal;
+      if (qualBar) qualBar.style.width = `${data.qualPct}%`;
+      if (sizeVal) sizeVal.textContent = data.sizeVal;
+      if (sizeBar) sizeBar.style.width = `${data.sizePct}%`;
+    }
+
+    // Slide 8: Quick Review Quiz
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      if (!container) return;
+
+      container.innerHTML = QUIZ_QUESTIONS.map(function (q) {
+        const chosen = quizSelections[q.id];
+        const answered = typeof chosen === 'number';
+        const isCorrect = answered && chosen === q.correct;
+
+        const optionsHtml = q.options.map(function (opt, idx) {
+          let cls = 'quiz-option';
+          if (answered) {
+            if (idx === q.correct) cls += ' is-correct';
+            else if (idx === chosen) cls += ' is-wrong';
+          }
+          return `<button type="button" class="${cls}" onclick="answerQuiz('${q.id}', ${idx})">${opt}</button>`;
+        }).join('');
+
+        const feedbackHtml = answered
+          ? `<div class="quiz-feedback ${isCorrect ? 'is-correct' : 'is-wrong'}">${isCorrect ? 'Spot on!' : 'Not quite.'} ${q.explanation}</div>`
+          : '';
+
+        return `
+          <div class="card" style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <strong style="font-size: 1rem;">${q.prompt}</strong>
+            <div style="display: flex; flex-direction: column; gap: var(--space-xs);">${optionsHtml}</div>
+            ${feedbackHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function answerQuiz(qId, optIdx) {
+      quizSelections[qId] = optIdx;
+      renderQuiz();
+      saveState();
+    }
+
+    function resetQuiz() {
+      quizSelections = {};
+      renderQuiz();
+      saveState();
+    }
+
+    // Persistence via notebookAppApi
+    function saveState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        window.notebookAppApi.setAppState({
+          currentSlide: currentSlide,
+          quizSelections: quizSelections
+        });
+      }
+    }
+
+    async function initDeck() {
+      renderQuiz();
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved.currentSlide === 'number' && saved.currentSlide >= 0 && saved.currentSlide < TOTAL_SLIDES) {
+            currentSlide = saved.currentSlide;
+          }
+          if (saved && saved.quizSelections && typeof saved.quizSelections === 'object') {
+            quizSelections = saved.quizSelections;
+            renderQuiz();
+          }
+        } catch (err) {
+          // Proceed with fresh default state
+        }
+      }
+      updateSlideUI();
+    }
+
+    window.addEventListener('resize', function () {
+      if (currentSlide === 2) startScanLoop();
+      if (currentSlide === 4) startSignalLoop();
+    });
+
+    initDeck();
+  </script>
+</body>
+</html>

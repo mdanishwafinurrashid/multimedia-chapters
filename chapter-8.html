@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="sticker">
+  <title>Chapter 8: Multimedia Authoring Tools</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Sticker Style Tokens */
+      /* Page and surfaces */
+      --background: #fef7ff;
+      --surface-container-low: #ffffff;
+      --surface-container: #f8eef8;
+      --surface-container-high: #f2e8f2;
+
+      /* Ink */
+      --on-surface: #2e1a28;
+      --on-surface-variant: #604868;
+
+      /* Rules */
+      --outline: #907898;
+      --outline-variant: #dcc8e0;
+
+      /* Accents */
+      --primary: #c2207f;
+      --on-primary: #ffffff;
+      --primary-container: #f080c0;
+      --on-primary-container: #2e1a28;
+      --secondary: #7c52aa;
+      --tertiary: #0096cc;
+      --error: #c53030;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #c2207f;
+      --data-2: #7c52aa;
+      --data-3: #0096cc;
+      --data-4: #d96a00;
+      --data-context: #c8b8d0;
+
+      /* Fonts */
+      --font-headline: 'DM Sans', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-label: 'DM Sans', sans-serif;
+
+      /* Shape */
+      --rounded: 1rem;
+      --rounded-lg: 2rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --shadow-pink: 0 4px 16px rgb(224 64 160 / 0.2);
+      --shadow-pink-deep: 0 10px 28px rgb(224 64 160 / 0.32);
+      --shadow-grape: 0 4px 16px rgb(124 82 170 / 0.2);
+      --shadow-grape-deep: 0 10px 28px rgb(124 82 170 / 0.3);
+      --shadow-sky: 0 4px 16px rgb(0 150 204 / 0.2);
+      --shadow-sky-deep: 0 10px 28px rgb(0 150 204 / 0.3);
+      --pop-scale: scale(1.03);
+      --lift: translateY(-4px);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      /* 2. Extended Surface & Semantic Tokens */
+      --surface-pink-soft: #fde8f5;
+      --surface-sky-soft: #e4f5fc;
+      --surface-grape-soft: #f1eaf9;
+      --surface-amber-soft: #fef3dc;
+      --surface-green-soft: #e6f6ec;
+      --surface-stage-dark: #2e1a28;
+      --on-stage-dark: #fef7ff;
+      --stage-grid-line: rgb(255 255 255 / 0.12);
+
+      /* 3. Shared Foundation Tokens */
+      --positive: #15803d;
+      --warning: #b45309;
+      --focus: var(--primary);
+
+      /* Type scale */
+      --display-size: clamp(2.125rem, 1.4rem + 2.2vw, 3.125rem);
+      --headline-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.05rem);
+      --subhead-size: clamp(1.0625rem, 0.98rem + 0.45vw, 1.25rem);
+      --body-size: clamp(0.975rem, 0.94rem + 0.18vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+      --space-3xl: 5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+    }
+
+    /* Top Presentation Bar */
+    .deck-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-full);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-sm) var(--space-lg);
+      flex-wrap: wrap;
+    }
+
+    .deck-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .deck-badge {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+    }
+
+    .deck-title-mini {
+      font-weight: 700;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+    }
+
+    .slide-dots {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+
+    .dot-btn {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-weight: 700;
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-short) var(--ease-out),
+                  color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .dot-btn:hover {
+      transform: var(--pop-scale);
+      background: var(--surface-pink-soft);
+      color: var(--primary);
+    }
+
+    .dot-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    /* Fixed-size Desktop Slide Stage */
+    .slide-viewport {
+      width: 100%;
+    }
+
+    .slide {
+      display: none;
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-grape);
+      padding: var(--space-xl);
+      height: 660px;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      overflow: visible;
+      animation: slideEnter var(--dur-long) var(--ease-out);
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes slideEnter {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Typography */
+    .display-title {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .display-title em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    .slide-heading {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .slide-lead {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0 0;
+      max-width: 72ch;
+      line-height: 1.45;
+    }
+
+    .label-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--secondary);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    h3 {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--subhead-size);
+      letter-spacing: -0.015em;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+
+    p {
+      margin: 0;
+    }
+
+    /* Sticker Cards */
+    .sticker-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .sticker-card.sky { box-shadow: var(--shadow-sky); }
+    .sticker-card.grape { box-shadow: var(--shadow-grape); }
+    .sticker-card.soft-pink { background: var(--surface-pink-soft); box-shadow: var(--shadow-pink); }
+    .sticker-card.soft-sky { background: var(--surface-sky-soft); box-shadow: var(--shadow-sky); }
+    .sticker-card.soft-grape { background: var(--surface-grape-soft); box-shadow: var(--shadow-grape); }
+
+    .interactive-card {
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+      text-align: left;
+    }
+
+    .interactive-card:hover {
+      transform: var(--lift);
+      box-shadow: var(--shadow-pink-deep);
+    }
+
+    .interactive-card.sky:hover { box-shadow: var(--shadow-sky-deep); }
+    .interactive-card.grape:hover { box-shadow: var(--shadow-grape-deep); }
+
+    .interactive-card.selected {
+      background: var(--surface-pink-soft);
+      box-shadow: var(--shadow-pink-deep);
+    }
+
+    .interactive-card.sky.selected {
+      background: var(--surface-sky-soft);
+      box-shadow: var(--shadow-sky-deep);
+    }
+
+    .interactive-card.grape.selected {
+      background: var(--surface-grape-soft);
+      box-shadow: var(--shadow-grape-deep);
+    }
+
+    /* Buttons & Pills */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      font-weight: 700;
+      font-size: var(--body-size);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+
+    .btn:hover:not(:disabled) { transform: var(--pop-scale); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+    .btn-primary:hover:not(:disabled) { box-shadow: var(--shadow-pink-deep); }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-grape);
+    }
+    .btn-secondary:hover:not(:disabled) { box-shadow: var(--shadow-grape-deep); }
+
+    .btn-soft {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      box-shadow: var(--shadow-grape);
+    }
+    .btn-soft:hover:not(:disabled) {
+      background: var(--surface-pink-soft);
+      color: var(--primary);
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      width: fit-content;
+    }
+
+    .pill-pink { background: var(--primary-container); color: var(--on-primary-container); }
+    .pill-grape { background: var(--surface-grape-soft); color: var(--secondary); }
+    .pill-sky { background: var(--surface-sky-soft); color: var(--on-surface); }
+    .pill-positive { background: var(--surface-green-soft); color: var(--positive); }
+    .pill-warning { background: var(--surface-amber-soft); color: var(--warning); }
+
+    /* Grid Helpers inside Slides */
+    .split-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--space-xl);
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .split-even {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .slide-body-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-md);
+    }
+
+    /* Segmented Controls */
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-container-high);
+      padding: var(--space-xs);
+      border-radius: var(--rounded-full);
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 700;
+      font-size: var(--label-size);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-short) var(--ease-out),
+                  color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .seg-btn:hover { color: var(--primary); }
+    .seg-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    /* Icon circles */
+    .icon-bubble {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--rounded-full);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-bubble.pink { background: var(--surface-pink-soft); color: var(--primary); }
+    .icon-bubble.grape { background: var(--surface-grape-soft); color: var(--secondary); }
+    .icon-bubble.sky { background: var(--tertiary); color: var(--on-surface); }
+
+    /* Bullet lists */
+    .clean-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      color: var(--on-surface);
+      line-height: 1.45;
+    }
+
+    .dot-marker {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      margin-top: 7px;
+      flex-shrink: 0;
+    }
+    .dot-marker.grape { background: var(--secondary); }
+    .dot-marker.sky { background: var(--tertiary); }
+    .dot-marker.positive { background: var(--positive); }
+    .dot-marker.warning { background: var(--warning); }
+
+    /* Slide 1 Media Studio */
+    .media-chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .media-chip {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: var(--label-size);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-short) var(--ease-out),
+                  color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .media-chip:hover { transform: var(--pop-scale); }
+    .media-chip.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .studio-stage {
+      background: var(--surface-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      box-shadow: var(--shadow-sky);
+    }
+
+    .studio-screen {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      align-content: center;
+    }
+
+    .stage-block {
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--label-size);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-bounce);
+    }
+
+    .stage-block.off {
+      opacity: 0.25;
+      transform: scale(0.96);
+    }
+
+    .stage-block.b-text { background: var(--surface-pink-soft); color: var(--primary); }
+    .stage-block.b-graphics { background: var(--surface-sky-soft); color: var(--on-surface); }
+    .stage-block.b-audio { background: var(--surface-grape-soft); color: var(--secondary); }
+    .stage-block.b-video { background: var(--surface-amber-soft); color: var(--warning); }
+    .stage-block.b-anim { background: var(--surface-green-soft); color: var(--positive); }
+    .stage-block.b-inter { background: var(--primary-container); color: var(--on-primary-container); }
+
+    /* Slide 2 Detail Banner */
+    .type-preview-bar {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      box-shadow: var(--shadow-sky);
+    }
+
+    /* Slide 3 Internet Pipeline */
+    .pipeline-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .pipe-arrow {
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stream-bar-track {
+      height: 12px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-high);
+      overflow: hidden;
+      display: flex;
+      gap: 4px;
+      padding: 2px;
+    }
+
+    .stream-chunk {
+      flex: 1;
+      border-radius: var(--rounded-full);
+      background: var(--tertiary);
+    }
+
+    .stream-chunk.pink { background: var(--primary); }
+    .stream-chunk.muted { background: var(--data-context); }
+
+    /* Slide 4 & 5 Card Stack */
+    .card-map-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    .mini-app-frame {
+      background: var(--surface-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .mini-card-screen {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-md);
+      box-shadow: var(--shadow-grape);
+    }
+
+    /* Slide 6 & 7 Flowchart */
+    .flow-diagram {
+      background: var(--surface-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-md);
+      box-shadow: var(--shadow-sky);
+    }
+
+    .flow-node {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-full);
+      padding: var(--space-sm) var(--space-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-weight: 700;
+      box-shadow: var(--shadow-grape);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .flow-node.active-node {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--shadow-pink-deep);
+      transform: var(--pop-scale);
+    }
+
+    .flow-node.dim-node {
+      opacity: 0.45;
+    }
+
+    .flow-branch-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Slide 8 & 9 Timeline */
+    .timeline-box {
+      background: var(--surface-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      box-shadow: var(--shadow-grape);
+    }
+
+    .stage-canvas {
+      background: var(--surface-stage-dark);
+      color: var(--on-stage-dark);
+      border-radius: var(--rounded);
+      height: 155px;
+      position: relative;
+      overflow: hidden;
+      padding: var(--space-md);
+      display: flex;
+      align-items: center;
+    }
+
+    .stage-sprite {
+      position: absolute;
+      top: 50%;
+      width: 56px;
+      height: 56px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      color: var(--on-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-pink-deep);
+      transform: translateY(-50%);
+      transition: left var(--dur-micro) linear;
+    }
+
+    .stage-banner {
+      position: absolute;
+      top: var(--space-md);
+      right: var(--space-md);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-weight: 800;
+      font-size: var(--label-size);
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-bounce);
+    }
+
+    .stage-banner.hidden-banner {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .track-row {
+      display: grid;
+      grid-template-columns: 110px minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .track-name {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+
+    .track-lane {
+      height: 26px;
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-full);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .track-clip {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      border-radius: var(--rounded-full);
+    }
+
+    .clip-motion { left: 4%; width: 92%; background: var(--data-1); }
+    .clip-title { left: 32%; width: 45%; background: var(--data-3); }
+    .clip-audio { left: 50%; width: 35%; background: var(--data-2); }
+
+    .playhead-bar {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--on-surface);
+      border-radius: var(--rounded-full);
+      pointer-events: none;
+    }
+
+    .slider-control-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      height: 8px;
+      border-radius: var(--rounded-full);
+      cursor: pointer;
+    }
+
+    /* Slide 10 Cross Platform Device Shell */
+    .device-preview-wrap {
+      background: var(--surface-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sky);
+    }
+
+    .device-mockup {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-md);
+      transition: width var(--dur-long) var(--ease-bounce);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .device-mockup.mode-desktop { width: 100%; }
+    .device-mockup.mode-tablet { width: 76%; }
+    .device-mockup.mode-mobile { width: 52%; }
+
+    .device-body-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: var(--space-sm);
+    }
+
+    .device-mockup.mode-mobile .device-body-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .device-box {
+      background: var(--surface-pink-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .device-box.sky { background: var(--surface-sky-soft); }
+    .device-box.grape { background: var(--surface-grape-soft); }
+
+    /* Slide 11 Comparison Table */
+    .comp-table-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-grape);
+      padding: var(--space-md);
+      overflow: hidden;
+    }
+
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+
+    .comp-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .comp-table th:first-child { border-radius: var(--rounded) 0 0 var(--rounded); }
+    .comp-table th:last-child { border-radius: 0 var(--rounded) var(--rounded) 0; }
+
+    .comp-table td {
+      padding: var(--space-sm) var(--space-md);
+      vertical-align: top;
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+
+    .comp-table tr:nth-child(even) td {
+      background: var(--surface-container);
+    }
+
+    .comp-table tr td.col-highlight {
+      background: var(--surface-pink-soft);
+      font-weight: 600;
+    }
+
+    .comp-table th.col-highlight {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Footer Controls */
+    .deck-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-full);
+      box-shadow: var(--shadow-sky);
+      padding: var(--space-sm) var(--space-lg);
+    }
+
+    .slide-counter {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Mobile / Narrow Responsive Adaptation */
+    @media (max-width: 900px) {
+      .slide {
+        height: auto;
+        min-height: 540px;
+        overflow: visible;
+      }
+      .split-2, .split-even, .grid-3, .card-map-grid, .pipeline-row {
+        grid-template-columns: 1fr;
+      }
+      .pipe-arrow {
+        transform: rotate(90deg);
+      }
+      .device-mockup.mode-tablet, .device-mockup.mode-mobile {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-sm);
+      }
+      .slide {
+        padding: var(--space-lg);
+      }
+      .deck-header, .deck-footer {
+        border-radius: var(--rounded);
+        padding: var(--space-sm) var(--space-md);
+      }
+      .studio-screen, .flow-branch-row {
+        grid-template-columns: 1fr;
+      }
+      .track-row {
+        grid-template-columns: 80px minmax(0, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <header class="deck-header" aria-label="Presentation navigation">
+      <div class="deck-brand">
+        <span class="deck-badge">Chapter 8</span>
+        <span class="deck-title-mini">Multimedia Authoring Tools</span>
+      </div>
+      <nav class="slide-dots" id="slide-dots" aria-label="Slide selector"></nav>
+    </header>
+
+    <main class="slide-viewport" aria-live="polite">
+      <!-- SLIDE 1: INTRO -->
+      <section class="slide active" data-slide="0" aria-label="Introduction to Multimedia Authoring Tools">
+        <div>
+          <h1 class="display-title">Chapter 8: Multimedia <em>Authoring</em> Tools</h1>
+          <p class="slide-lead">Software environments that help creators assemble text, graphics, audio, video, animation, and user interactivity into one unified multimedia application.</p>
+        </div>
+
+        <div class="split-2">
+          <div class="slide-body-col">
+            <div class="sticker-card">
+              <h3>What Do Authoring Tools Do?</h3>
+              <ul class="clean-list">
+                <li><span class="dot-marker"></span><span><strong>Combine media elements:</strong> Bring static and dynamic assets together on a visual workspace.</span></li>
+                <li><span class="dot-marker grape"></span><span><strong>Design navigation &amp; logic:</strong> Control how users click, explore, and move between screens.</span></li>
+                <li><span class="dot-marker sky"></span><span><strong>Reduce heavy coding:</strong> Build rich interactive apps without writing everything from scratch.</span></li>
+              </ul>
+            </div>
+
+            <div class="sticker-card soft-grape">
+              <p class="label-kicker">Try It: Toggle Media Layers</p>
+              <div class="media-chip-grid" role="group" aria-label="Toggle media elements on authoring stage">
+                <button type="button" class="media-chip active" onclick="toggleStudioLayer('text', this)">Text</button>
+                <button type="button" class="media-chip active" onclick="toggleStudioLayer('graphics', this)">Graphics</button>
+                <button type="button" class="media-chip active" onclick="toggleStudioLayer('audio', this)">Audio</button>
+                <button type="button" class="media-chip active" onclick="toggleStudioLayer('video', this)">Video</button>
+                <button type="button" class="media-chip active" onclick="toggleStudioLayer('anim', this)">Animation</button>
+                <button type="button" class="media-chip active" onclick="toggleStudioLayer('inter', this)">Interactivity</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-stage">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+              <span class="pill-tag pill-pink">Authoring Workspace</span>
+              <span id="studio-status" class="label-kicker" style="margin:0;">6 of 6 layers active</span>
+            </div>
+            <div class="studio-screen">
+              <div id="layer-text" class="stage-block b-text"><i data-lucide="type" aria-hidden="true"></i><span>Headings &amp; Copy</span></div>
+              <div id="layer-graphics" class="stage-block b-graphics"><i data-lucide="image" aria-hidden="true"></i><span>Vector &amp; Photos</span></div>
+              <div id="layer-audio" class="stage-block b-audio"><i data-lucide="volume-2" aria-hidden="true"></i><span>Narration &amp; SFX</span></div>
+              <div id="layer-video" class="stage-block b-video"><i data-lucide="film" aria-hidden="true"></i><span>Video Clips</span></div>
+              <div id="layer-anim" class="stage-block b-anim"><i data-lucide="sparkles" aria-hidden="true"></i><span>Motion Paths</span></div>
+              <div id="layer-inter" class="stage-block b-inter"><i data-lucide="mouse-pointer-click" aria-hidden="true"></i><span>Buttons &amp; Events</span></div>
+            </div>
+            <p id="studio-caption" style="font-size:var(--label-size); color:var(--on-surface-variant);">All media elements are synchronized inside one packaged project.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: 8.1 -->
+      <section class="slide" data-slide="1" aria-label="8.1 Types of Authoring Tools">
+        <div>
+          <h2 class="slide-heading">8.1 Types of Authoring Tools</h2>
+          <p class="slide-lead">Authoring tools are classified by the organizing metaphor they use to arrange media elements and sequence events.</p>
+        </div>
+
+        <div class="grid-3">
+          <button type="button" class="sticker-card interactive-card selected" onclick="selectToolType('card', this)">
+            <span class="icon-bubble pink"><i data-lucide="layers" aria-hidden="true"></i></span>
+            <h3>Card and Page Based</h3>
+            <p>Organizes content as linked screens, much like pages in a book or a stack of index cards.</p>
+            <span class="pill-tag pill-pink">Book Metaphor</span>
+          </button>
+
+          <button type="button" class="sticker-card sky interactive-card" onclick="selectToolType('icon', this)">
+            <span class="icon-bubble sky"><i data-lucide="git-branch" aria-hidden="true"></i></span>
+            <h3>Icon and Object Based</h3>
+            <p>Arranges media icons and decision blocks along a visual flowchart to define logic.</p>
+            <span class="pill-tag pill-sky">Flowchart Metaphor</span>
+          </button>
+
+          <button type="button" class="sticker-card grape interactive-card" onclick="selectToolType('time', this)">
+            <span class="icon-bubble grape"><i data-lucide="clock" aria-hidden="true"></i></span>
+            <h3>Time Based</h3>
+            <p>Places visuals, audio, and animations along tracks on a sequential frame timeline.</p>
+            <span class="pill-tag pill-grape">Movie Metaphor</span>
+          </button>
+        </div>
+
+        <div class="type-preview-bar">
+          <div>
+            <p class="label-kicker" id="type-preview-kicker">Selected Metaphor: Card and Page Based</p>
+            <p id="type-preview-text">Best when users explore at their own pace by clicking links between screens (e.g., interactive e-books, quizzes, kiosks).</p>
+          </div>
+          <button type="button" id="type-jump-btn" class="btn btn-primary" onclick="jumpFromTypePreview()">Explore Section</button>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: 8.2 -->
+      <section class="slide" data-slide="2" aria-label="8.2 Internet Playability">
+        <div>
+          <h2 class="slide-heading">8.2 Internet Playability</h2>
+          <p class="slide-lead">Modern multimedia is built to run inside web browsers over networks—requiring web-ready formats and smooth streaming delivery.</p>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-md);">
+          <div class="segmented" role="group" aria-label="Choose delivery mode">
+            <button type="button" class="seg-btn active" onclick="setDeliveryMode('web', this)">Web Streaming Delivery</button>
+            <button type="button" class="seg-btn" onclick="setDeliveryMode('local', this)">Local Offline Package</button>
+          </div>
+          <span id="delivery-badge" class="pill-tag pill-positive">Plays Immediately in Browser</span>
+        </div>
+
+        <div class="pipeline-row">
+          <div class="sticker-card">
+            <span class="icon-bubble pink"><i data-lucide="package" aria-hidden="true"></i></span>
+            <h3 id="pipe-1-title">1. Web-Ready Export</h3>
+            <p id="pipe-1-desc">Authoring tool exports compressed media using open browser standards (HTML5, web audio/video).</p>
+          </div>
+          <div class="pipe-arrow"><i data-lucide="arrow-right" aria-hidden="true"></i></div>
+          <div class="sticker-card sky">
+            <span class="icon-bubble sky"><i data-lucide="globe" aria-hidden="true"></i></span>
+            <h3 id="pipe-2-title">2. Progressive Streaming</h3>
+            <p id="pipe-2-desc">Media arrives in small chunks over the internet while earlier parts are already playing.</p>
+          </div>
+          <div class="pipe-arrow"><i data-lucide="arrow-right" aria-hidden="true"></i></div>
+          <div class="sticker-card grape">
+            <span class="icon-bubble grape"><i data-lucide="monitor-play" aria-hidden="true"></i></span>
+            <h3 id="pipe-3-title">3. Browser Playback</h3>
+            <p id="pipe-3-desc">Audience interacts right away inside any modern browser without extra plug-ins.</p>
+          </div>
+        </div>
+
+        <div class="sticker-card soft-sky" style="gap:var(--space-xs); padding:var(--space-md) var(--space-lg);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="label-kicker" style="margin:0;" id="stream-bar-label">Progressive Stream Buffer</span>
+            <span class="label-kicker" style="margin:0; color:var(--primary);" id="stream-bar-state">Chunked Playback Ready</span>
+          </div>
+          <div class="stream-bar-track" aria-hidden="true">
+            <div id="chunk-1" class="stream-chunk pink"></div>
+            <div id="chunk-2" class="stream-chunk pink"></div>
+            <div id="chunk-3" class="stream-chunk"></div>
+            <div id="chunk-4" class="stream-chunk muted"></div>
+            <div id="chunk-5" class="stream-chunk muted"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: 8.3 PART 1 -->
+      <section class="slide" data-slide="3" aria-label="8.3 Card and Page Based Authoring Tools Concept">
+        <div>
+          <h2 class="slide-heading">8.3 Card and Page Based Authoring Tools</h2>
+          <p class="slide-lead">Elements are organized like pages of a book or a stack of index cards, connected together by interactive buttons and links.</p>
+        </div>
+
+        <div class="split-2">
+          <div class="slide-body-col">
+            <div class="sticker-card">
+              <h3>How the Card Metaphor Works</h3>
+              <ul class="clean-list">
+                <li><span class="dot-marker"></span><span><strong>One screen per card:</strong> Each page holds its own text, images, sounds, and buttons.</span></li>
+                <li><span class="dot-marker grape"></span><span><strong>Event-driven navigation:</strong> Clicking a button triggers a jump to another card or plays a sound.</span></li>
+                <li><span class="dot-marker sky"></span><span><strong>Background layers:</strong> Shared headers or menus can stay consistent across multiple cards.</span></li>
+              </ul>
+            </div>
+
+            <div class="sticker-card soft-pink">
+              <p class="label-kicker">Classic Examples &amp; Uses</p>
+              <p><strong>Tools:</strong> HyperCard, ToolBook, SuperCard.</p>
+              <p><strong>Best for:</strong> Interactive guides, digital catalogs, quizzes, and information kiosks.</p>
+            </div>
+          </div>
+
+          <div class="studio-stage">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="pill-tag pill-grape">Click a Card to Inspect Links</span>
+              <span id="card-inspect-label" class="label-kicker" style="margin:0;">Card 1 Active</span>
+            </div>
+            <div class="card-map-grid">
+              <button type="button" class="sticker-card interactive-card selected" onclick="inspectCardNode(1, this)">
+                <span class="pill-tag pill-pink">Card 1</span>
+                <h3>Main Menu</h3>
+                <p style="font-size:var(--label-size);">Links out to Lesson or Quiz</p>
+              </button>
+              <button type="button" class="sticker-card sky interactive-card" onclick="inspectCardNode(2, this)">
+                <span class="pill-tag pill-sky">Card 2</span>
+                <h3>Topic Page</h3>
+                <p style="font-size:var(--label-size);">Shows media &amp; Next button</p>
+              </button>
+              <button type="button" class="sticker-card grape interactive-card" onclick="inspectCardNode(3, this)">
+                <span class="pill-tag pill-grape">Card 3</span>
+                <h3>Quick Check</h3>
+                <p style="font-size:var(--label-size);">Checks choice &amp; returns</p>
+              </button>
+            </div>
+            <div class="sticker-card" style="padding:var(--space-md);">
+              <p id="card-inspect-detail"><strong>Card 1 (Main Menu):</strong> Entry screen containing navigation buttons that jump to Card 2 (Lesson) or Card 3 (Quiz).</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: 8.3 PART 2 -->
+      <section class="slide" data-slide="4" aria-label="8.3 Card and Page Based Authoring Tools Interactive Demo">
+        <div>
+          <h2 class="slide-heading">8.3 Card and Page Based Authoring Tools</h2>
+          <p class="slide-lead">Test a mini card stack below to experience how page-to-page navigation works, alongside its key strengths and trade-offs.</p>
+        </div>
+
+        <div class="split-2">
+          <div class="mini-app-frame">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="pill-tag pill-pink" id="mini-card-badge">Card 1 of 3</span>
+              <span class="label-kicker" style="margin:0;">Interactive Stack Demo</span>
+            </div>
+
+            <div class="mini-card-screen" id="mini-card-screen">
+              <h3 id="mini-card-title">Welcome to Photo Basics</h3>
+              <p id="mini-card-body">Each screen is a self-contained card. Click a button below to jump to another card in the stack.</p>
+              <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);" id="mini-card-actions">
+                <button type="button" class="btn btn-primary" onclick="goMiniCard(2)">Open Lesson Card</button>
+                <button type="button" class="btn btn-secondary" onclick="goMiniCard(3)">Jump to Quiz Card</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-body-col">
+            <div class="sticker-card soft-sky">
+              <span class="pill-tag pill-positive">Advantages</span>
+              <ul class="clean-list">
+                <li><span class="dot-marker positive"></span><span><strong>Easy to learn:</strong> Familiar book/page mental model for beginners.</span></li>
+                <li><span class="dot-marker positive"></span><span><strong>Fast layout control:</strong> Simple to arrange text, graphics, and navigation buttons.</span></li>
+                <li><span class="dot-marker positive"></span><span><strong>Modular updates:</strong> Individual cards can be edited without rebuilding the whole stack.</span></li>
+              </ul>
+            </div>
+
+            <div class="sticker-card">
+              <span class="pill-tag pill-warning">Disadvantages</span>
+              <ul class="clean-list">
+                <li><span class="dot-marker warning"></span><span><strong>Limited complex animation:</strong> Not built for intricate frame-by-frame motion.</span></li>
+                <li><span class="dot-marker warning"></span><span><strong>Rigid scaling:</strong> Huge projects with hundreds of cards can become harder to track.</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: 8.4 PART 1 -->
+      <section class="slide" data-slide="5" aria-label="8.4 Icon and Object Based Authoring Tools Concept">
+        <div>
+          <h2 class="slide-heading">8.4 Icon and Object Based Authoring Tools</h2>
+          <p class="slide-lead">Multimedia elements and interaction events are represented as visual icons placed along a flowchart structure.</p>
+        </div>
+
+        <div class="split-2">
+          <div class="slide-body-col">
+            <div class="sticker-card">
+              <h3>How the Flowchart Metaphor Works</h3>
+              <ul class="clean-list">
+                <li><span class="dot-marker"></span><span><strong>Visual programming:</strong> Authors drag icons onto a flowline instead of writing complex code.</span></li>
+                <li><span class="dot-marker grape"></span><span><strong>Object properties:</strong> Each icon holds media (image, sound, video) or logic (wait, branch, loop).</span></li>
+                <li><span class="dot-marker sky"></span><span><strong>Clear branching:</strong> Ideal for adaptive training paths where user answers steer what comes next.</span></li>
+              </ul>
+            </div>
+
+            <div class="sticker-card soft-grape">
+              <p class="label-kicker">Classic Examples &amp; Uses</p>
+              <p><strong>Tools:</strong> Adobe Authorware, IconAuthor.</p>
+              <p><strong>Best for:</strong> Computer-Based Training (CBT), interactive simulations, and diagnostic decision guides.</p>
+            </div>
+          </div>
+
+          <div class="flow-diagram">
+            <p class="label-kicker" style="margin:0;">Click an Icon to Inspect Its Role</p>
+            <div style="display:flex; flex-direction:column; gap:var(--space-sm);">
+              <button type="button" class="flow-node active-node" onclick="inspectFlowIcon('display', this)">
+                <i data-lucide="image" aria-hidden="true"></i>
+                <span>1. Display Icon — Show Diagram</span>
+              </button>
+              <button type="button" class="flow-node" onclick="inspectFlowIcon('interact', this)">
+                <i data-lucide="help-circle" aria-hidden="true"></i>
+                <span>2. Interaction Icon — Wait for Click</span>
+              </button>
+              <button type="button" class="flow-node" onclick="inspectFlowIcon('decision', this)">
+                <i data-lucide="git-fork" aria-hidden="true"></i>
+                <span>3. Decision Icon — Branch Path</span>
+              </button>
+              <button type="button" class="flow-node" onclick="inspectFlowIcon('sound', this)">
+                <i data-lucide="volume-2" aria-hidden="true"></i>
+                <span>4. Sound Icon — Play Feedback</span>
+              </button>
+            </div>
+            <div class="sticker-card" style="padding:var(--space-md);">
+              <p id="flow-icon-desc"><strong>Display Icon:</strong> Places visual media such as images, labels, or shapes onto the screen at this point in the flowline.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: 8.4 PART 2 -->
+      <section class="slide" data-slide="6" aria-label="8.4 Icon and Object Based Authoring Tools Interactive Demo">
+        <div>
+          <h2 class="slide-heading">8.4 Icon and Object Based Authoring Tools</h2>
+          <p class="slide-lead">Switch the learner's response below to trace how a visual flowchart routes users down different media branches.</p>
+        </div>
+
+        <div class="split-2">
+          <div class="flow-diagram">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+              <span class="label-kicker" style="margin:0;">Simulate Learner Input</span>
+              <div class="segmented" role="group" aria-label="Simulate flowchart branch">
+                <button type="button" class="seg-btn active" onclick="setFlowBranch('correct', this)">Correct Choice</button>
+                <button type="button" class="seg-btn" onclick="setFlowBranch('hint', this)">Needs Hint</button>
+              </div>
+            </div>
+
+            <div class="flow-node active-node">
+              <i data-lucide="play-circle" aria-hidden="true"></i>
+              <span>Prompt Screen &amp; Question</span>
+            </div>
+
+            <div class="flow-branch-row">
+              <div id="branch-correct" class="sticker-card soft-pink" style="padding:var(--space-md);">
+                <span class="pill-tag pill-positive">Path A Active</span>
+                <h3>Success Audio</h3>
+                <p style="font-size:var(--label-size);">Plays chime and advances to the next module.</p>
+              </div>
+              <div id="branch-hint" class="sticker-card" style="padding:var(--space-md); opacity:0.45;">
+                <span class="pill-tag pill-warning">Path B Idle</span>
+                <h3>Hint Overlay</h3>
+                <p style="font-size:var(--label-size);">Shows helpful tip and loops back to retry.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-body-col">
+            <div class="sticker-card soft-sky">
+              <span class="pill-tag pill-positive">Advantages</span>
+              <ul class="clean-list">
+                <li><span class="dot-marker positive"></span><span><strong>Clear logic map:</strong> Easy to see how every screen and decision connects.</span></li>
+                <li><span class="dot-marker positive"></span><span><strong>Great for branching:</strong> Handles complex training paths without heavy scripting.</span></li>
+                <li><span class="dot-marker positive"></span><span><strong>Reusable objects:</strong> Flowchart blocks can be copied and adjusted quickly.</span></li>
+              </ul>
+            </div>
+
+            <div class="sticker-card">
+              <span class="pill-tag pill-warning">Disadvantages</span>
+              <ul class="clean-list">
+                <li><span class="dot-marker warning"></span><span><strong>Visual clutter:</strong> Very large projects can create sprawling flowcharts.</span></li>
+                <li><span class="dot-marker warning"></span><span><strong>Higher learning curve:</strong> Requires structured planning before assembling icons.</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: 8.5 PART 1 -->
+      <section class="slide" data-slide="7" aria-label="8.5 Time Based Authoring Tools Concept">
+        <div>
+          <h2 class="slide-heading">8.5 Time Based Authoring Tools</h2>
+          <p class="slide-lead">Elements are organized along a chronological timeline with frames and tracks, like a movie script or musical score.</p>
+        </div>
+
+        <div class="split-2">
+          <div class="slide-body-col">
+            <div class="sticker-card">
+              <h3>How the Timeline Metaphor Works</h3>
+              <ul class="clean-list">
+                <li><span class="dot-marker"></span><span><strong>Sequential frames:</strong> Events unfold frame-by-frame as the playhead moves forward in time.</span></li>
+                <li><span class="dot-marker grape"></span><span><strong>Layered tracks:</strong> Separate horizontal tracks keep graphics, motion, and sound neatly synchronized.</span></li>
+                <li><span class="dot-marker sky"></span><span><strong>Keyframes &amp; tweening:</strong> Define start and end poses while the tool smoothly fills in motion between them.</span></li>
+              </ul>
+            </div>
+
+            <div class="sticker-card soft-pink">
+              <p class="label-kicker">Classic Examples &amp; Uses</p>
+              <p><strong>Tools:</strong> Adobe Animate (Flash), Adobe Director.</p>
+              <p><strong>Best for:</strong> Animated stories, interactive games, music-synced visuals, and product demos.</p>
+            </div>
+          </div>
+
+          <div class="timeline-box">
+            <p class="label-kicker" style="margin:0;">Click a Concept to Highlight on Timeline</p>
+            <div class="media-chip-grid" role="group" aria-label="Timeline concept selector">
+              <button type="button" class="media-chip active" onclick="inspectTimelinePart('playhead', this)">Playhead</button>
+              <button type="button" class="media-chip" onclick="inspectTimelinePart('tracks', this)">Parallel Tracks</button>
+              <button type="button" class="media-chip" onclick="inspectTimelinePart('keyframes', this)">Keyframes</button>
+            </div>
+
+            <div class="track-list" style="margin-top:var(--space-sm);">
+              <div class="track-row">
+                <span class="track-name">Sprite</span>
+                <div class="track-lane"><div class="track-clip clip-motion"></div></div>
+              </div>
+              <div class="track-row">
+                <span class="track-name">Captions</span>
+                <div class="track-lane"><div class="track-clip clip-title"></div></div>
+              </div>
+              <div class="track-row">
+                <span class="track-name">Audio</span>
+                <div class="track-lane"><div class="track-clip clip-audio"></div></div>
+              </div>
+            </div>
+
+            <div class="sticker-card" style="padding:var(--space-md);">
+              <p id="timeline-part-desc"><strong>Playhead:</strong> The vertical marker that sweeps across the timeline, playing whatever visuals and sounds align at the current frame.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: 8.5 PART 2 -->
+      <section class="slide" data-slide="8" aria-label="8.5 Time Based Authoring Tools Interactive Demo">
+        <div>
+          <h2 class="slide-heading">8.5 Time Based Authoring Tools</h2>
+          <p class="slide-lead">Press Play or drag the timeline scrubber to watch visuals, captions, and audio cues synchronize across frames.</p>
+        </div>
+
+        <div class="split-2">
+          <div class="timeline-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="pill-tag pill-grape" id="frame-badge">Frame 1 of 30</span>
+              <button type="button" id="play-timeline-btn" class="btn btn-primary" onclick="toggleTimelinePlay()">Play Timeline</button>
+            </div>
+
+            <div class="stage-canvas" aria-label="Animated stage preview">
+              <div id="stage-sprite" class="stage-sprite" style="left:6%;">
+                <i data-lucide="rocket" aria-hidden="true"></i>
+              </div>
+              <div id="stage-banner" class="stage-banner hidden-banner">Title Cue Active</div>
+              <div id="stage-audio-cue" style="position:absolute; bottom:var(--space-sm); left:var(--space-md); font-size:var(--label-size); font-weight:700; opacity:0.55;">
+                Audio Track: Waiting…
+              </div>
+            </div>
+
+            <div class="track-list">
+              <div class="track-row">
+                <span class="track-name">Motion</span>
+                <div class="track-lane">
+                  <div class="track-clip clip-motion"></div>
+                  <div class="playhead-bar" id="ph-1" style="left:4%;"></div>
+                </div>
+              </div>
+              <div class="track-row">
+                <span class="track-name">Title Cue</span>
+                <div class="track-lane">
+                  <div class="track-clip clip-title"></div>
+                  <div class="playhead-bar" id="ph-2" style="left:4%;"></div>
+                </div>
+              </div>
+              <div class="track-row">
+                <span class="track-name">Audio Cue</span>
+                <div class="track-lane">
+                  <div class="track-clip clip-audio"></div>
+                  <div class="playhead-bar" id="ph-3" style="left:4%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="slider-control-row">
+              <label for="timeline-scrubber" class="label-kicker" style="margin:0;">Scrub Frame</label>
+              <input type="range" id="timeline-scrubber" min="1" max="30" value="1" oninput="scrubTimeline(this.value)">
+            </div>
+          </div>
+
+          <div class="slide-body-col">
+            <div class="sticker-card soft-sky">
+              <span class="pill-tag pill-positive">Advantages</span>
+              <ul class="clean-list">
+                <li><span class="dot-marker positive"></span><span><strong>Frame-accurate timing:</strong> Ideal for lip-syncing audio, transitions, and smooth motion.</span></li>
+                <li><span class="dot-marker positive"></span><span><strong>Rich interactivity:</strong> Can pause, loop, or jump to specific timeline labels.</span></li>
+                <li><span class="dot-marker positive"></span><span><strong>Multi-layer control:</strong> Easy to combine background art, foreground sprites, and sound.</span></li>
+              </ul>
+            </div>
+
+            <div class="sticker-card">
+              <span class="pill-tag pill-warning">Disadvantages</span>
+              <ul class="clean-list">
+                <li><span class="dot-marker warning"></span><span><strong>Steeper learning curve:</strong> Mastering keyframes, layers, and timing takes practice.</span></li>
+                <li><span class="dot-marker warning"></span><span><strong>Slower for text-heavy content:</strong> Simple page-based projects are faster in card tools.</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: 8.6 -->
+      <section class="slide" data-slide="9" aria-label="8.6 Cross Platform">
+        <div>
+          <h2 class="slide-heading">8.6 Cross Platform</h2>
+          <p class="slide-lead">Author once and deliver smoothly across different operating systems, browsers, and screen sizes without rebuilding your project.</p>
+        </div>
+
+        <div class="split-2">
+          <div class="slide-body-col">
+            <div class="sticker-card">
+              <h3>Key Cross-Platform Considerations</h3>
+              <ul class="clean-list">
+                <li><span class="dot-marker"></span><span><strong>Operating systems:</strong> Projects should run consistently across Windows, macOS, Linux, iOS, and Android.</span></li>
+                <li><span class="dot-marker grape"></span><span><strong>Responsive layout:</strong> Screens must adapt gracefully from wide desktop monitors to handheld phones.</span></li>
+                <li><span class="dot-marker sky"></span><span><strong>Input &amp; media compatibility:</strong> Support both mouse clicks and finger taps, plus universal audio/video formats and fonts.</span></li>
+              </ul>
+            </div>
+
+            <div class="sticker-card soft-grape">
+              <p class="label-kicker">Preview Target Platform</p>
+              <div class="segmented" role="group" aria-label="Select platform preview">
+                <button type="button" class="seg-btn active" onclick="setPlatformMode('desktop', this)">Desktop</button>
+                <button type="button" class="seg-btn" onclick="setPlatformMode('tablet', this)">Tablet</button>
+                <button type="button" class="seg-btn" onclick="setPlatformMode('mobile', this)">Smartphone</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="device-preview-wrap">
+            <div id="device-mockup" class="device-mockup mode-desktop">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span id="device-badge" class="pill-tag pill-pink">Desktop View</span>
+                <span id="device-input" class="label-kicker" style="margin:0;">Input: Mouse &amp; Keyboard</span>
+              </div>
+              <div class="device-box">Multimedia Header &amp; Navigation Bar</div>
+              <div class="device-body-grid">
+                <div class="device-box sky">Interactive Video &amp; Graphics Stage</div>
+                <div class="device-box grape">Side Notes &amp; Controls</div>
+              </div>
+              <p id="device-note" style="font-size:var(--label-size); color:var(--on-surface-variant);">Wide multi-column layout with hover tooltips and keyboard shortcuts.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: COMPARISON -->
+      <section class="slide" data-slide="10" aria-label="Comparison of Authoring Tool Types">
+        <div>
+          <h2 class="slide-heading">Comparison of Authoring Tool Types</h2>
+          <p class="slide-lead">Select a project scenario below to highlight which authoring tool type fits the job best.</p>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-sm);">
+          <div class="segmented" role="group" aria-label="Match a project scenario">
+            <button type="button" class="seg-btn active" onclick="highlightComparison('card', this)">Interactive E-Book &amp; Quiz</button>
+            <button type="button" class="seg-btn" onclick="highlightComparison('icon', this)">Branching Safety Training</button>
+            <button type="button" class="seg-btn" onclick="highlightComparison('time', this)">Animated Explainer Story</button>
+          </div>
+          <span id="comp-recommendation" class="pill-tag pill-pink">Best Fit: Card &amp; Page Based</span>
+        </div>
+
+        <div class="comp-table-card">
+          <table class="comp-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th id="th-card" class="col-highlight">Card &amp; Page Based</th>
+                <th id="th-icon">Icon &amp; Object Based</th>
+                <th id="th-time">Time Based</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Core Metaphor</strong></td>
+                <td class="td-card col-highlight">Pages in a book / card stack</td>
+                <td class="td-icon">Visual flowchart of icons</td>
+                <td class="td-time">Movie timeline &amp; tracks</td>
+              </tr>
+              <tr>
+                <td><strong>Organization</strong></td>
+                <td class="td-card col-highlight">Linked screens &amp; buttons</td>
+                <td class="td-icon">Flowline &amp; decision branches</td>
+                <td class="td-time">Sequential frames &amp; layers</td>
+              </tr>
+              <tr>
+                <td><strong>Best Suited For</strong></td>
+                <td class="td-card col-highlight">E-books, quizzes, catalogs</td>
+                <td class="td-icon">CBT training, simulations</td>
+                <td class="td-time">Animations, games, synced media</td>
+              </tr>
+              <tr>
+                <td><strong>Learning Curve</strong></td>
+                <td class="td-card col-highlight">Low — beginner-friendly</td>
+                <td class="td-icon">Moderate — logic planning</td>
+                <td class="td-time">Higher — timing &amp; keyframes</td>
+              </tr>
+              <tr>
+                <td><strong>Classic Examples</strong></td>
+                <td class="td-card col-highlight">HyperCard, ToolBook</td>
+                <td class="td-icon">Authorware, IconAuthor</td>
+                <td class="td-time">Adobe Animate, Director</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: REFERENCES -->
+      <section class="slide" data-slide="11" aria-label="Textbook References">
+        <div>
+          <h2 class="slide-heading">Textbook References</h2>
+          <p class="slide-lead">Course readings and foundational multimedia texts supporting Chapter 8.</p>
+        </div>
+
+        <div class="split-even">
+          <div class="sticker-card soft-pink" style="justify-content:space-between;">
+            <div>
+              <span class="pill-tag pill-pink">Main Reference</span>
+              <h3 style="margin-top:var(--space-md);">Multimedia Computing</h3>
+              <p style="margin-top:var(--space-sm);">Dr Tariq Hussain (2020), <em>Multimedia Computing</em>, First Edition, BooksClinic Publishing.</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:var(--space-sm); color:var(--primary); font-weight:700;">
+              <i data-lucide="book-open" aria-hidden="true"></i>
+              <span>Primary Course Textbook</span>
+            </div>
+          </div>
+
+          <div class="slide-body-col">
+            <div class="sticker-card sky">
+              <span class="pill-tag pill-sky">Additional Reference 1</span>
+              <p>Ze-Nian Li, Mark S. Drew, Jiangchuan Liu (2016), <em>Fundamentals of Multimedia</em>, Springer International Publishing.</p>
+            </div>
+
+            <div class="sticker-card grape">
+              <span class="pill-tag pill-grape">Additional Reference 2</span>
+              <p>Julia V. Griffey (2020), <em>Introduction to Interactive Digital Media: Concept and Practice</em>, Routledge.</p>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="button" class="btn btn-primary" onclick="goToSlide(0)">
+                <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+                <span>Restart Presentation</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="deck-footer" aria-label="Slide controls">
+      <button type="button" id="prev-btn" class="btn btn-soft" onclick="changeSlide(-1)">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        <span>Previous</span>
+      </button>
+
+      <span id="slide-counter" class="slide-counter">Slide 1 of 12</span>
+
+      <button type="button" id="next-btn" class="btn btn-primary" onclick="changeSlide(1)">
+        <span>Next</span>
+        <i data-lucide="arrow-right" aria-hidden="true"></i>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    const totalSlides = 12;
+    let currentSlide = 0;
+
+    // Slide 1 Studio State
+    const studioLayers = {
+      text: true,
+      graphics: true,
+      audio: true,
+      video: true,
+      anim: true,
+      inter: true
+    };
+
+    // Slide 2 Selected Type
+    let selectedToolTargetSlide = 3;
+
+    // Slide 9 Timeline State
+    let currentFrame = 1;
+    let timelineTimer = null;
+
+    function buildSlideDots() {
+      const container = document.getElementById('slide-dots');
+      if (!container) return;
+      container.innerHTML = '';
+      for (let i = 0; i < totalSlides; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = i === 0 ? 'dot-btn active' : 'dot-btn';
+        btn.textContent = String(i + 1);
+        btn.setAttribute('aria-label', `Go to slide ${i + 1}`);
+        btn.onclick = function () {
+          goToSlide(i);
+        };
+        container.appendChild(btn);
+      }
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= totalSlides) return;
+      stopTimelinePlay();
+      currentSlide = index;
+
+      const slides = document.querySelectorAll('.slide');
+      slides.forEach(function (el, idx) {
+        if (idx === currentSlide) {
+          el.classList.add('active');
+        } else {
+          el.classList.remove('active');
+        }
+      });
+
+      const dots = document.querySelectorAll('.dot-btn');
+      dots.forEach(function (dot, idx) {
+        if (idx === currentSlide) {
+          dot.classList.add('active');
+        } else {
+          dot.classList.remove('active');
+        }
+      });
+
+      const counter = document.getElementById('slide-counter');
+      if (counter) counter.textContent = `Slide ${currentSlide + 1} of ${totalSlides}`;
+
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      if (prevBtn) prevBtn.disabled = currentSlide === 0;
+      if (nextBtn) nextBtn.disabled = currentSlide === totalSlides - 1;
+    }
+
+    function changeSlide(delta) {
+      goToSlide(currentSlide + delta);
+    }
+
+    // Slide 1: Toggle Studio Layers
+    function toggleStudioLayer(key, btnEl) {
+      studioLayers[key] = !studioLayers[key];
+      if (btnEl) {
+        btnEl.classList.toggle('active', studioLayers[key]);
+      }
+      const block = document.getElementById(`layer-${key}`);
+      if (block) {
+        block.classList.toggle('off', !studioLayers[key]);
+      }
+
+      const activeCount = Object.values(studioLayers).filter(Boolean).length;
+      const status = document.getElementById('studio-status');
+      const caption = document.getElementById('studio-caption');
+      if (status) status.textContent = `${activeCount} of 6 layers active`;
+      if (caption) {
+        if (activeCount === 0) {
+          caption.textContent = `Select at least one media element to assemble your project.`;
+        } else if (activeCount === 6) {
+          caption.textContent = `All media elements are synchronized inside one packaged project.`;
+        } else {
+          caption.textContent = `Your authoring tool combines these ${activeCount} chosen layers into one interactive screen.`;
+        }
+      }
+    }
+
+    // Slide 2: 8.1 Types
+    function selectToolType(type, cardEl) {
+      const cards = document.querySelectorAll('[data-slide="1"] .interactive-card');
+      cards.forEach(function (c) { c.classList.remove('selected'); });
+      if (cardEl) cardEl.classList.add('selected');
+
+      const kicker = document.getElementById('type-preview-kicker');
+      const text = document.getElementById('type-preview-text');
+      const btn = document.getElementById('type-jump-btn');
+
+      const info = {
+        card: {
+          kicker: `Selected Metaphor: Card and Page Based`,
+          text: `Best when users explore at their own pace by clicking links between screens (e.g., interactive e-books, quizzes, kiosks).`,
+          target: 3,
+          btnLabel: `Explore 8.3 Card & Page`
+        },
+        icon: {
+          kicker: `Selected Metaphor: Icon and Object Based`,
+          text: `Best when branching decisions and conditional feedback drive the experience (e.g., training simulators, CBT).`,
+          target: 5,
+          btnLabel: `Explore 8.4 Icon & Object`
+        },
+        time: {
+          kicker: `Selected Metaphor: Time Based`,
+          text: `Best when motion, sound, and visual transitions must stay tightly synchronized frame by frame.`,
+          target: 7,
+          btnLabel: `Explore 8.5 Time Based`
+        }
+      };
+
+      const item = info[type];
+      if (!item) return;
+      selectedToolTargetSlide = item.target;
+      if (kicker) kicker.textContent = item.kicker;
+      if (text) text.textContent = item.text;
+      if (btn) btn.textContent = item.btnLabel;
+    }
+
+    function jumpFromTypePreview() {
+      goToSlide(selectedToolTargetSlide);
+    }
+
+    // Slide 3: 8.2 Internet Playability
+    function setDeliveryMode(mode, btnEl) {
+      const buttons = document.querySelectorAll('[data-slide="2"] .seg-btn');
+      buttons.forEach(function (b) { b.classList.remove('active'); });
+      if (btnEl) btnEl.classList.add('active');
+
+      const badge = document.getElementById('delivery-badge');
+      const p1t = document.getElementById('pipe-1-title');
+      const p1d = document.getElementById('pipe-1-desc');
+      const p2t = document.getElementById('pipe-2-title');
+      const p2d = document.getElementById('pipe-2-desc');
+      const p3t = document.getElementById('pipe-3-title');
+      const p3d = document.getElementById('pipe-3-desc');
+      const barLabel = document.getElementById('stream-bar-label');
+      const barState = document.getElementById('stream-bar-state');
+      const c1 = document.getElementById('chunk-1');
+      const c2 = document.getElementById('chunk-2');
+      const c3 = document.getElementById('chunk-3');
+
+      if (mode === 'web') {
+        if (badge) { badge.textContent = `Plays Immediately in Browser`; badge.className = `pill-tag pill-positive`; }
+        if (p1t) p1t.textContent = `1. Web-Ready Export`;
+        if (p1d) p1d.textContent = `Authoring tool exports compressed media using open browser standards (HTML5, web audio/video).`;
+        if (p2t) p2t.textContent = `2. Progressive Streaming`;
+        if (p2d) p2d.textContent = `Media arrives in small chunks over the internet while earlier parts are already playing.`;
+        if (p3t) p3t.textContent = `3. Browser Playback`;
+        if (p3d) p3d.textContent = `Audience interacts right away inside any modern browser without extra plug-ins.`;
+        if (barLabel) barLabel.textContent = `Progressive Stream Buffer`;
+        if (barState) barState.textContent = `Chunked Playback Ready`;
+        if (c1) c1.className = `stream-chunk pink`;
+        if (c2) c2.className = `stream-chunk pink`;
+        if (c3) c3.className = `stream-chunk`;
+      } else {
+        if (badge) { badge.textContent = `Full Download Required First`; badge.className = `pill-tag pill-warning`; }
+        if (p1t) p1t.textContent = `1. Standalone Bundle`;
+        if (p1d) p1d.textContent = `All assets are packed into a single offline installer or storage media package.`;
+        if (p2t) p2t.textContent = `2. Complete Transfer`;
+        if (p2d) p2d.textContent = `Users must download or copy the entire package before opening the application.`;
+        if (p3t) p3t.textContent = `3. Local Execution`;
+        if (p3d) p3d.textContent = `Runs offline on a specific computer once installed, without internet access.`;
+        if (barLabel) barLabel.textContent = `Full Package Transfer`;
+        if (barState) barState.textContent = `Waits Until Complete`;
+        if (c1) c1.className = `stream-chunk muted`;
+        if (c2) c2.className = `stream-chunk muted`;
+        if (c3) c3.className = `stream-chunk muted`;
+      }
+    }
+
+    // Slide 4: 8.3 Card Inspector
+    function inspectCardNode(num, cardEl) {
+      const cards = document.querySelectorAll('[data-slide="3"] .interactive-card');
+      cards.forEach(function (c) { c.classList.remove('selected'); });
+      if (cardEl) cardEl.classList.add('selected');
+
+      const label = document.getElementById('card-inspect-label');
+      const detail = document.getElementById('card-inspect-detail');
+      if (label) label.textContent = `Card ${num} Active`;
+
+      const details = {
+        1: `<strong>Card 1 (Main Menu):</strong> Entry screen containing navigation buttons that jump to Card 2 (Lesson) or Card 3 (Quiz).`,
+        2: `<strong>Card 2 (Topic Page):</strong> Displays images and narration audio, plus a Next button linking forward to Card 3.`,
+        3: `<strong>Card 3 (Quick Check):</strong> Presents a question button and a Return Home button linking back to Card 1.`
+      };
+      if (detail) detail.innerHTML = details[num] || details[1];
+    }
+
+    // Slide 5: 8.3 Interactive Mini Stack
+    function goMiniCard(num) {
+      const badge = document.getElementById('mini-card-badge');
+      const title = document.getElementById('mini-card-title');
+      const body = document.getElementById('mini-card-body');
+      const actions = document.getElementById('mini-card-actions');
+
+      if (!badge || !title || !body || !actions) return;
+
+      badge.textContent = `Card ${num} of 3`;
+
+      if (num === 1) {
+        title.textContent = `Welcome to Photo Basics`;
+        body.textContent = `Each screen is a self-contained card. Click a button below to jump to another card in the stack.`;
+        actions.innerHTML = `
+          <button type="button" class="btn btn-primary" onclick="goMiniCard(2)">Open Lesson Card</button>
+          <button type="button" class="btn btn-secondary" onclick="goMiniCard(3)">Jump to Quiz Card</button>
+        `;
+      } else if (num === 2) {
+        title.textContent = `Card 2: Rule of Thirds`;
+        body.textContent = `Placing your subject along one-third grid lines creates balanced, lively compositions.`;
+        actions.innerHTML = `
+          <button type="button" class="btn btn-primary" onclick="goMiniCard(3)">Try Quick Check</button>
+          <button type="button" class="btn btn-soft" onclick="goMiniCard(1)">Back to Menu</button>
+        `;
+      } else {
+        title.textContent = `Card 3: Quick Check`;
+        body.textContent = `Which grid divides a frame into nine equal parts to guide subject placement?`;
+        actions.innerHTML = `
+          <button type="button" class="btn btn-primary" onclick="answerMiniCard(true)">Rule of Thirds</button>
+          <button type="button" class="btn btn-soft" onclick="answerMiniCard(false)">Center Lock</button>
+          <button type="button" class="btn btn-soft" onclick="goMiniCard(1)">Restart Stack</button>
+        `;
+      }
+    }
+
+    function answerMiniCard(isCorrect) {
+      const body = document.getElementById('mini-card-body');
+      if (!body) return;
+      if (isCorrect) {
+        body.textContent = `Correct! That button triggered instant feedback right inside Card 3.`;
+      } else {
+        body.textContent = `Not quite — try the Rule of Thirds option, or return to Card 2 to review.`;
+      }
+    }
+
+    // Slide 6: 8.4 Flow Icon Inspector
+    function inspectFlowIcon(iconKey, nodeEl) {
+      const nodes = document.querySelectorAll('[data-slide="5"] .flow-node');
+      nodes.forEach(function (n) { n.classList.remove('active-node'); });
+      if (nodeEl) nodeEl.classList.add('active-node');
+
+      const desc = document.getElementById('flow-icon-desc');
+      if (!desc) return;
+
+      const copy = {
+        display: `<strong>Display Icon:</strong> Places visual media such as images, labels, or shapes onto the screen at this point in the flowline.`,
+        interact: `<strong>Interaction Icon:</strong> Pauses the flowline and waits for the user to click a button, type text, or move an object.`,
+        decision: `<strong>Decision Icon:</strong> Evaluates the user's input or state and routes execution down the matching branch.`,
+        sound: `<strong>Sound Icon:</strong> Triggers narration, background music, or a feedback chime without changing the visual layout.`
+      };
+      desc.innerHTML = copy[iconKey] || copy.display;
+    }
+
+    // Slide 7: 8.4 Interactive Branch Simulator
+    function setFlowBranch(branch, btnEl) {
+      const buttons = document.querySelectorAll('[data-slide="6"] .seg-btn');
+      buttons.forEach(function (b) { b.classList.remove('active'); });
+      if (btnEl) btnEl.classList.add('active');
+
+      const correctBox = document.getElementById('branch-correct');
+      const hintBox = document.getElementById('branch-hint');
+      if (!correctBox || !hintBox) return;
+
+      if (branch === 'correct') {
+        correctBox.style.opacity = '1';
+        correctBox.className = 'sticker-card soft-pink';
+        correctBox.querySelector('.pill-tag').className = 'pill-tag pill-positive';
+        correctBox.querySelector('.pill-tag').textContent = 'Path A Active';
+
+        hintBox.style.opacity = '0.45';
+        hintBox.className = 'sticker-card';
+        hintBox.querySelector('.pill-tag').className = 'pill-tag pill-warning';
+        hintBox.querySelector('.pill-tag').textContent = 'Path B Idle';
+      } else {
+        hintBox.style.opacity = '1';
+        hintBox.className = 'sticker-card soft-sky';
+        hintBox.querySelector('.pill-tag').className = 'pill-tag pill-positive';
+        hintBox.querySelector('.pill-tag').textContent = 'Path B Active';
+
+        correctBox.style.opacity = '0.45';
+        correctBox.className = 'sticker-card';
+        correctBox.querySelector('.pill-tag').className = 'pill-tag pill-warning';
+        correctBox.querySelector('.pill-tag').textContent = 'Path A Idle';
+      }
+    }
+
+    // Slide 8: 8.5 Timeline Concept Inspector
+    function inspectTimelinePart(part, btnEl) {
+      const chips = document.querySelectorAll('[data-slide="7"] .media-chip');
+      chips.forEach(function (c) { c.classList.remove('active'); });
+      if (btnEl) btnEl.classList.add('active');
+
+      const desc = document.getElementById('timeline-part-desc');
+      if (!desc) return;
+
+      const copy = {
+        playhead: `<strong>Playhead:</strong> The vertical marker that sweeps across the timeline, playing whatever visuals and sounds align at the current frame.`,
+        tracks: `<strong>Parallel Tracks:</strong> Stacked lanes that keep animation sprites, text captions, and audio narration neatly organized and synced.`,
+        keyframes: `<strong>Keyframes:</strong> Anchor frames where an object's position or appearance changes, allowing smooth motion between points.`
+      };
+      desc.innerHTML = copy[part] || copy.playhead;
+    }
+
+    // Slide 9: 8.5 Interactive Timeline Scrubber
+    function updateTimelineUI(frame) {
+      currentFrame = Number(frame);
+      const badge = document.getElementById('frame-badge');
+      const scrubber = document.getElementById('timeline-scrubber');
+      const sprite = document.getElementById('stage-sprite');
+      const banner = document.getElementById('stage-banner');
+      const audioCue = document.getElementById('stage-audio-cue');
+
+      if (badge) badge.textContent = `Frame ${currentFrame} of 30`;
+      if (scrubber) scrubber.value = String(currentFrame);
+
+      const pct = 4 + ((currentFrame - 1) / 29) * 86;
+      ['ph-1', 'ph-2', 'ph-3'].forEach(function (id) {
+        const bar = document.getElementById(id);
+        if (bar) bar.style.left = `${pct}%`;
+      });
+
+      if (sprite) {
+        const spriteLeft = 6 + ((currentFrame - 1) / 29) * 76;
+        sprite.style.left = `${spriteLeft}%`;
+      }
+
+      if (banner) {
+        if (currentFrame >= 10 && currentFrame <= 23) {
+          banner.classList.remove('hidden-banner');
+        } else {
+          banner.classList.add('hidden-banner');
+        }
+      }
+
+      if (audioCue) {
+        if (currentFrame >= 15 && currentFrame <= 25) {
+          audioCue.textContent = `Audio Track: Playing Sound Effect!`;
+          audioCue.style.opacity = '1';
+        } else {
+          audioCue.textContent = `Audio Track: Waiting…`;
+          audioCue.style.opacity = '0.55';
+        }
+      }
+    }
+
+    function scrubTimeline(val) {
+      stopTimelinePlay();
+      updateTimelineUI(val);
+    }
+
+    function toggleTimelinePlay() {
+      const btn = document.getElementById('play-timeline-btn');
+      if (timelineTimer) {
+        stopTimelinePlay();
+        return;
+      }
+      if (currentFrame >= 30) {
+        updateTimelineUI(1);
+      }
+      if (btn) btn.textContent = `Pause Timeline`;
+      timelineTimer = setInterval(function () {
+        if (currentFrame >= 30) {
+          stopTimelinePlay();
+          return;
+        }
+        updateTimelineUI(currentFrame + 1);
+      }, 110);
+    }
+
+    function stopTimelinePlay() {
+      if (timelineTimer) {
+        clearInterval(timelineTimer);
+        timelineTimer = null;
+      }
+      const btn = document.getElementById('play-timeline-btn');
+      if (btn) btn.textContent = `Play Timeline`;
+    }
+
+    // Slide 10: 8.6 Cross Platform Switcher
+    function setPlatformMode(mode, btnEl) {
+      const buttons = document.querySelectorAll('[data-slide="9"] .seg-btn');
+      buttons.forEach(function (b) { b.classList.remove('active'); });
+      if (btnEl) btnEl.classList.add('active');
+
+      const mockup = document.getElementById('device-mockup');
+      const badge = document.getElementById('device-badge');
+      const input = document.getElementById('device-input');
+      const note = document.getElementById('device-note');
+
+      if (!mockup) return;
+      mockup.className = `device-mockup mode-${mode}`;
+
+      if (mode === 'desktop') {
+        if (badge) badge.textContent = `Desktop View`;
+        if (input) input.textContent = `Input: Mouse & Keyboard`;
+        if (note) note.textContent = `Wide multi-column layout with hover tooltips and keyboard shortcuts.`;
+      } else if (mode === 'tablet') {
+        if (badge) badge.textContent = `Tablet View`;
+        if (input) input.textContent = `Input: Touch & Stylus`;
+        if (note) note.textContent = `Balanced medium canvas with larger tap buttons for portrait or landscape use.`;
+      } else {
+        if (badge) badge.textContent = `Smartphone View`;
+        if (input) input.textContent = `Input: Single-Thumb Touch`;
+        if (note) note.textContent = `Content stacks cleanly into a single vertical column with touch-friendly controls.`;
+      }
+    }
+
+    // Slide 11: Comparison Highlighter
+    function highlightComparison(type, btnEl) {
+      const buttons = document.querySelectorAll('[data-slide="10"] .seg-btn');
+      buttons.forEach(function (b) { b.classList.remove('active'); });
+      if (btnEl) btnEl.classList.add('active');
+
+      ['card', 'icon', 'time'].forEach(function (k) {
+        const th = document.getElementById(`th-${k}`);
+        if (th) th.classList.toggle('col-highlight', k === type);
+        const tds = document.querySelectorAll(`.td-${k}`);
+        tds.forEach(function (td) {
+          td.classList.toggle('col-highlight', k === type);
+        });
+      });
+
+      const rec = document.getElementById('comp-recommendation');
+      if (!rec) return;
+      if (type === 'card') {
+        rec.textContent = `Best Fit: Card & Page Based`;
+        rec.className = `pill-tag pill-pink`;
+      } else if (type === 'icon') {
+        rec.textContent = `Best Fit: Icon & Object Based`;
+        rec.className = `pill-tag pill-sky`;
+      } else {
+        rec.textContent = `Best Fit: Time Based`;
+        rec.className = `pill-tag pill-grape`;
+      }
+    }
+
+    document.addEventListener('keydown', function (e) {
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      if (activeTag === 'INPUT' || activeTag === 'SELECT' || activeTag === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight') {
+        changeSlide(1);
+      } else if (e.key === 'ArrowLeft') {
+        changeSlide(-1);
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+      buildSlideDots();
+      goToSlide(0);
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>

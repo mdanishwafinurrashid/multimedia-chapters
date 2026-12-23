@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="sticker">
+  <title>Chapter 5: Graphics in Multimedia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Sticker style tokens */
+      --background: #fef7ff;
+      --surface-container-low: #ffffff;
+      --surface-container: #f8eef8;
+      --surface-container-high: #f2e8f2;
+
+      /* Ink */
+      --on-surface: #2e1a28;
+      --on-surface-variant: #604868;
+
+      /* Rules */
+      --outline: #907898;
+      --outline-variant: #dcc8e0;
+
+      /* Accents */
+      --primary: #c2207f;
+      --on-primary: #ffffff;
+      --primary-container: #f080c0;
+      --on-primary-container: #2e1a28;
+      --secondary: #7c52aa;
+      --on-secondary: #ffffff;
+      --secondary-container: #eadcf8;
+      --tertiary: #0096cc;
+      --tertiary-container: #daf3fc;
+      --quaternary: #d96a00;
+      --quaternary-container: #ffe9d2;
+      --canvas-dark: #181018;
+      --error: #c53030;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #c2207f;
+      --data-2: #7c52aa;
+      --data-3: #0096cc;
+      --data-4: #d96a00;
+      --data-context: #c8b8d0;
+
+      /* Fonts */
+      --font-headline: 'DM Sans', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-label: 'DM Sans', sans-serif;
+
+      /* Shape */
+      --rounded: 1rem;
+      --rounded-lg: 2rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --shadow-pink: 0 4px 16px rgb(224 64 160 / 0.2);
+      --shadow-pink-deep: 0 10px 28px rgb(224 64 160 / 0.32);
+      --shadow-grape: 0 4px 16px rgb(124 82 170 / 0.2);
+      --shadow-grape-deep: 0 10px 28px rgb(124 82 170 / 0.3);
+      --shadow-sky: 0 4px 16px rgb(0 150 204 / 0.2);
+      --pop-scale: scale(1.03);
+      --lift: translateY(-3px);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      /* 3. Shared foundation tokens */
+      --positive: #16794c;
+      --warning: #b35c00;
+      --focus: var(--primary);
+
+      /* Type scale */
+      --display-size: clamp(1.85rem, 1.4rem + 1.4vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.5rem);
+      --subhead-size: clamp(1.05rem, 0.98rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.03rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+
+      /* Fixed desktop slide dimensions */
+      --slide-width: min(1100px, 94vw);
+      --slide-height: min(580px, calc(100vh - 96px));
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-body);
+      background-color: var(--background);
+      color: var(--on-surface);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Desktop locked viewport presentation shell */
+    .deck-shell {
+      height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+      gap: var(--space-md);
+      overflow: hidden;
+    }
+
+    /* Fixed dimension slide container */
+    .slide-stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink);
+      overflow: hidden;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      height: 100%;
+      padding: var(--space-xl);
+      flex-direction: column;
+      gap: var(--space-lg);
+      overflow: hidden;
+      animation: slideEnter var(--dur-long) var(--ease-out);
+    }
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes slideEnter {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Slide Title — strictly Table 4 headings */
+    .slide-title {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+      flex-shrink: 0;
+    }
+    .slide-title em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    /* Two-column balanced slide body */
+    .slide-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+    .slide-grid.equal {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .slide-grid * { min-width: 0; }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .lead-copy {
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      margin: 0;
+      max-width: 58ch;
+      line-height: 1.6;
+    }
+    .muted-copy {
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    /* Sticker cards */
+    .sticker-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .sticker-card.tint-sky { box-shadow: var(--shadow-sky); }
+    .sticker-card.tint-grape { box-shadow: var(--shadow-grape); }
+    .sticker-card.well {
+      background: var(--surface-container);
+      box-shadow: none;
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .card-row-item {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      transition: transform var(--dur-short) var(--ease-bounce), background-color var(--dur-short) var(--ease-out);
+    }
+    .card-row-item.interactive {
+      cursor: pointer;
+      border: 2px solid transparent;
+      text-align: left;
+      font-family: inherit;
+      width: 100%;
+    }
+    .card-row-item.interactive:hover {
+      transform: var(--lift);
+      background: var(--surface-container-high);
+    }
+    .card-row-item.interactive.selected {
+      background: var(--surface-container-low);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .item-badge {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      color: var(--on-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.875rem;
+    }
+    .item-badge.grape { background: var(--secondary); color: var(--on-secondary); }
+    .item-badge.sky { background: var(--tertiary); color: var(--on-primary); }
+    .item-badge.tangerine { background: var(--quaternary); color: var(--on-primary); }
+
+    .card-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--on-surface);
+      margin: 0;
+      line-height: 1.3;
+    }
+    .card-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    /* Interactive Lab Box */
+    .lab-panel {
+      background: var(--surface-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    .lab-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .label-voice {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Pill buttons & segmented controls */
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .pill-btn {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.875rem;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .pill-btn:hover {
+      transform: var(--pop-scale);
+      border-color: var(--primary);
+    }
+    .pill-btn:active {
+      transform: scale(0.97);
+    }
+    .pill-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-pink);
+    }
+    .pill-btn.secondary-active.active {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      box-shadow: var(--shadow-grape);
+    }
+
+    /* Visual canvas stages */
+    .visual-stage {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-sky);
+      flex: 1;
+      min-height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .canvas-box {
+      width: 100%;
+      height: 100%;
+      min-height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas.lab-canvas {
+      display: block;
+      border-radius: var(--rounded);
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    /* Sliders and labeled controls */
+    .control-row {
+      display: flex;
+      align-items: end;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+    .control-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      flex: 1;
+      min-width: 160px;
+    }
+    .control-field label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+    }
+    .control-field input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 28px;
+      cursor: pointer;
+    }
+
+    .readout-pill {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-variant-numeric: tabular-nums;
+      box-shadow: var(--shadow-grape);
+    }
+
+    /* Slide 1 preview mockup */
+    .mockup-frame {
+      width: 100%;
+      max-width: 440px;
+      background: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      border: 2px solid var(--outline-variant);
+    }
+    .mockup-dots {
+      display: flex;
+      gap: 6px;
+    }
+    .mockup-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+    }
+    .mockup-dot:nth-child(2) { background: var(--tertiary); }
+    .mockup-dot:nth-child(3) { background: var(--secondary); }
+
+    .mockup-body {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: var(--space-md);
+      align-items: center;
+      min-height: 155px;
+    }
+    .mockup-visual {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      height: 148px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-sm);
+      box-shadow: var(--shadow-pink);
+    }
+
+    /* Slide 4 side-by-side comparison */
+    .compare-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      width: 100%;
+      height: 100%;
+      align-items: stretch;
+    }
+    .compare-pane {
+      background: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .compare-viewport {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 140px;
+    }
+
+    /* Slide 6 Color Mixer */
+    .color-swatch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-md);
+    }
+    .swatch-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline-variant);
+      flex-shrink: 0;
+    }
+
+    /* Slide 8 Format cards */
+    .format-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .format-mini-card {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .format-tag {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 2px 10px;
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+    .format-tag.grape { background: var(--secondary-container); color: var(--on-surface); }
+    .format-tag.sky { background: var(--tertiary-container); color: var(--on-surface); }
+    .format-tag.tangerine { background: var(--quaternary-container); color: var(--on-surface); }
+
+    /* Slide 9 format cards */
+    .format-cards-2x2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-sm);
+    }
+    .format-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      box-shadow: var(--shadow-grape);
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: transform var(--dur-short) var(--ease-bounce), border-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .format-card.highlighted {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-pink-deep);
+      transform: var(--lift);
+    }
+
+    /* Bottom Simple Navigation Bar */
+    .deck-nav {
+      width: var(--slide-width);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: transform var(--dur-short) var(--ease-bounce), box-shadow var(--dur-short) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+    }
+    .nav-btn.primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+    .nav-btn.primary:hover:not(:disabled) {
+      transform: var(--pop-scale);
+      box-shadow: var(--shadow-pink-deep);
+    }
+    .nav-btn.secondary {
+      background: var(--surface-container-low);
+      color: var(--secondary);
+      box-shadow: var(--shadow-grape);
+    }
+    .nav-btn.secondary:hover:not(:disabled) {
+      transform: var(--pop-scale);
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .slide-numbers {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--surface-container-low);
+      padding: var(--space-xs);
+      border-radius: var(--rounded-full);
+      box-shadow: var(--shadow-sky);
+    }
+    .num-btn {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.85rem;
+      min-width: 38px;
+      height: 38px;
+      border-radius: var(--rounded-full);
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: transform var(--dur-short) var(--ease-bounce), background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+    .num-btn:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      transform: var(--pop-scale);
+    }
+    .num-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .slide-counter-text {
+      display: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Accessible Focus Rings */
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Responsive fallback for narrow/mobile viewports */
+    @media (max-width: 900px) {
+      .deck-shell {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+        justify-content: flex-start;
+      }
+      .slide-stage {
+        width: 100%;
+        height: auto;
+        min-height: 500px;
+      }
+      .slide {
+        height: auto;
+        overflow: visible;
+        padding: var(--space-lg);
+      }
+      .slide-grid,
+      .slide-grid.equal,
+      .compare-split,
+      .format-grid-3,
+      .format-cards-2x2 {
+        grid-template-columns: 1fr;
+      }
+      .deck-nav {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .slide-numbers {
+        display: none;
+      }
+      .slide-counter-text {
+        display: inline-block;
+      }
+      .mockup-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck-shell" aria-label="Chapter 5 Graphics in Multimedia Slide Deck">
+    <div class="slide-stage">
+
+      <!-- SLIDE 1: What is Graphic in Multimedia -->
+      <section class="slide active" id="slide-0" aria-labelledby="title-0">
+        <h1 class="slide-title" id="title-0">What is <em>Graphic</em> in Multimedia</h1>
+        <div class="slide-grid">
+          <div class="col-stack">
+            <p class="lead-copy">
+              Graphics are the still visual elements—illustrations, photographs, icons, diagrams, and screen backgrounds—that anchor a multimedia experience and make information immediately understandable.
+            </p>
+            <div class="card-list">
+              <div class="card-row-item">
+                <span class="item-badge" aria-hidden="true">1</span>
+                <div>
+                  <h2 class="card-title">Communicate at a Glance</h2>
+                  <p class="card-desc">Charts and visuals condense complex ideas faster than dense paragraphs.</p>
+                </div>
+              </div>
+              <div class="card-row-item">
+                <span class="item-badge grape" aria-hidden="true">2</span>
+                <div>
+                  <h2 class="card-title">Guide Interaction</h2>
+                  <p class="card-desc">Buttons, icons, and visual cues show users where to click and explore.</p>
+                </div>
+              </div>
+              <div class="card-row-item">
+                <span class="item-badge sky" aria-hidden="true">3</span>
+                <div>
+                  <h2 class="card-title">Set Visual Tone</h2>
+                  <p class="card-desc">Color, framing, and style shape how an audience feels about the content.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-panel">
+            <div class="lab-header">
+              <p class="label-voice">Interactive Role Explorer</p>
+              <div class="pill-group" role="group" aria-label="Select graphic type">
+                <button type="button" class="pill-btn active" id="role-btn-photo" onclick="setGraphicRole('photo')">Photograph</button>
+                <button type="button" class="pill-btn" id="role-btn-icon" onclick="setGraphicRole('icon')">Icon &amp; UI</button>
+                <button type="button" class="pill-btn" id="role-btn-diagram" onclick="setGraphicRole('diagram')">Diagram</button>
+              </div>
+            </div>
+            <div class="visual-stage">
+              <div class="mockup-frame">
+                <div class="mockup-dots" aria-hidden="true">
+                  <span class="mockup-dot"></span>
+                  <span class="mockup-dot"></span>
+                  <span class="mockup-dot"></span>
+                </div>
+                <div class="mockup-body">
+                  <div class="mockup-visual" id="role-visual"></div>
+                  <div>
+                    <h2 class="card-title" id="role-heading">Scene Realism</h2>
+                    <p class="card-desc" id="role-caption">Photographs capture real-world subjects, textures, and emotion for storytelling.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: 5.1 Early Stages -->
+      <section class="slide" id="slide-1" aria-labelledby="title-1">
+        <h1 class="slide-title" id="title-1">5.1 <em>Early</em> Stages</h1>
+        <div class="slide-grid">
+          <div class="col-stack">
+            <p class="lead-copy">
+              Effective multimedia graphics begin with planning before opening any editing tool. Early decisions prevent rework and keep visuals consistent across every screen.
+            </p>
+            <div class="card-list">
+              <button type="button" class="card-row-item interactive selected" id="early-step-0" onclick="selectEarlyStage(0)">
+                <span class="item-badge" aria-hidden="true">1</span>
+                <div>
+                  <h2 class="card-title">Plan the Screen Layout</h2>
+                  <p class="card-desc">Sketch rough thumbnails and storyboards to balance graphics with text.</p>
+                </div>
+              </button>
+              <button type="button" class="card-row-item interactive" id="early-step-1" onclick="selectEarlyStage(1)">
+                <span class="item-badge grape" aria-hidden="true">2</span>
+                <div>
+                  <h2 class="card-title">Organize Tools &amp; Workspace</h2>
+                  <p class="card-desc">Set target dimensions, aspect ratios, and clean asset folders early.</p>
+                </div>
+              </button>
+              <button type="button" class="card-row-item interactive" id="early-step-2" onclick="selectEarlyStage(2)">
+                <span class="item-badge sky" aria-hidden="true">3</span>
+                <div>
+                  <h2 class="card-title">Choose Asset Sources</h2>
+                  <p class="card-desc">Decide whether to draw original art, capture photos, or license stock media.</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div class="lab-panel">
+            <div class="lab-header">
+              <p class="label-voice">Pre-Production Blueprint</p>
+              <span class="readout-pill" id="early-badge">Step 1 · Visual Sketching</span>
+            </div>
+            <div class="visual-stage" id="early-visual-stage"></div>
+            <p class="muted-copy" id="early-tip">
+              Tip: Sketching on paper or wireframes lets you test visual hierarchy in minutes before spending hours painting pixels.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: 5.2 Creating Digital Images (Bitmap / Raster) -->
+      <section class="slide" id="slide-2" aria-labelledby="title-2">
+        <h1 class="slide-title" id="title-2">5.2 Creating <em>Digital</em> Images</h1>
+        <div class="slide-grid">
+          <div class="col-stack">
+            <div class="sticker-card">
+              <h2 class="card-title">Bitmap (Raster) Images</h2>
+              <p class="lead-copy">
+                A bitmap image is a rectangular matrix of tiny colored squares called <strong>pixels</strong>. Each pixel stores specific color data.
+              </p>
+            </div>
+            <div class="card-list">
+              <div class="card-row-item">
+                <span class="item-badge" aria-hidden="true">+</span>
+                <div>
+                  <h2 class="card-title">Strengths</h2>
+                  <p class="card-desc">Captures photorealistic detail, soft shadows, and subtle color blends.</p>
+                </div>
+              </div>
+              <div class="card-row-item">
+                <span class="item-badge grape" aria-hidden="true">!</span>
+                <div>
+                  <h2 class="card-title">Scaling Limit</h2>
+                  <p class="card-desc">Enlarging a bitmap stretches fixed pixels, creating blocky edges called pixelation.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-panel">
+            <div class="lab-header">
+              <p class="label-voice">Pixel Grid Zoom Lab</p>
+              <span class="readout-pill" id="pixel-zoom-readout">Zoom: 1× (Smooth View)</span>
+            </div>
+            <div class="visual-stage">
+              <div class="canvas-box">
+                <canvas id="pixel-canvas" class="lab-canvas" width="380" height="220" aria-label="Interactive pixel zoom demonstration"></canvas>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-field">
+                <label for="pixel-zoom-slider">
+                  <span>Magnification</span>
+                  <span id="pixel-zoom-val">1×</span>
+                </label>
+                <input type="range" id="pixel-zoom-slider" min="1" max="8" step="1" value="1" oninput="updatePixelZoom(this.value)">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: 5.2 Creating Digital Images (Vector Graphics) -->
+      <section class="slide" id="slide-3" aria-labelledby="title-3">
+        <h1 class="slide-title" id="title-3">5.2 Creating <em>Digital</em> Images</h1>
+        <div class="slide-grid">
+          <div class="col-stack">
+            <div class="sticker-card tint-grape">
+              <h2 class="card-title">Vector-Drawn Graphics</h2>
+              <p class="lead-copy">
+                Instead of storing individual pixels, vector graphics store mathematical instructions—anchor points, lines, curves, and fill colors.
+              </p>
+            </div>
+            <div class="card-list">
+              <div class="card-row-item">
+                <span class="item-badge sky" aria-hidden="true">∞</span>
+                <div>
+                  <h2 class="card-title">Resolution Independent</h2>
+                  <p class="card-desc">Shapes redraw smoothly at any size—from a mobile icon to a street billboard.</p>
+                </div>
+              </div>
+              <div class="card-row-item">
+                <span class="item-badge tangerine" aria-hidden="true">✓</span>
+                <div>
+                  <h2 class="card-title">Best Applications</h2>
+                  <p class="card-desc">Ideal for logos, typography, user interface icons, and clean technical illustrations.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-panel">
+            <div class="lab-header">
+              <p class="label-voice">Bitmap vs. Vector Scale Lab</p>
+              <button type="button" class="pill-btn" id="vector-nodes-btn" onclick="toggleVectorNodes()">Show Anchor Nodes</button>
+            </div>
+            <div class="visual-stage">
+              <div class="compare-split">
+                <div class="compare-pane">
+                  <p class="label-voice">Bitmap</p>
+                  <div class="compare-viewport">
+                    <canvas id="compare-bitmap-canvas" width="160" height="160" aria-label="Bitmap scaling preview"></canvas>
+                  </div>
+                </div>
+                <div class="compare-pane">
+                  <p class="label-voice">Vector</p>
+                  <div class="compare-viewport" id="compare-vector-box"></div>
+                </div>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-field">
+                <label for="vector-scale-slider">
+                  <span>Scale Factor</span>
+                  <span id="vector-scale-val">100%</span>
+                </label>
+                <input type="range" id="vector-scale-slider" min="100" max="500" step="25" value="100" oninput="updateVectorComparison(this.value)">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: 5.2 Creating Digital Images (3D Drawing & Rendering) -->
+      <section class="slide" id="slide-4" aria-labelledby="title-4">
+        <h1 class="slide-title" id="title-4">5.2 Creating <em>Digital</em> Images</h1>
+        <div class="slide-grid">
+          <div class="col-stack">
+            <div class="sticker-card tint-sky">
+              <h2 class="card-title">3D Drawing &amp; Rendering</h2>
+              <p class="lead-copy">
+                3D software builds objects along width, height, and depth axes, then computes lighting and surface materials to produce a finished 2D image.
+              </p>
+            </div>
+            <div class="card-list">
+              <button type="button" class="card-row-item interactive selected" id="stage3d-btn-0" onclick="setStage3D(0)">
+                <span class="item-badge" aria-hidden="true">1</span>
+                <div>
+                  <h2 class="card-title">Modeling (Wireframe)</h2>
+                  <p class="card-desc">Shape vertices and polygons in 3D space to form the structural mesh.</p>
+                </div>
+              </button>
+              <button type="button" class="card-row-item interactive" id="stage3d-btn-1" onclick="setStage3D(1)">
+                <span class="item-badge grape" aria-hidden="true">2</span>
+                <div>
+                  <h2 class="card-title">Shading &amp; Texturing</h2>
+                  <p class="card-desc">Wrap colors, patterns, and surface finishes onto the geometry.</p>
+                </div>
+              </button>
+              <button type="button" class="card-row-item interactive" id="stage3d-btn-2" onclick="setStage3D(2)">
+                <span class="item-badge sky" aria-hidden="true">3</span>
+                <div>
+                  <h2 class="card-title">Lighting &amp; Final Render</h2>
+                  <p class="card-desc">Add light sources, reflections, and cast shadows from a virtual camera.</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div class="lab-panel">
+            <div class="lab-header">
+              <p class="label-voice">3D Pipeline Preview</p>
+              <span class="readout-pill" id="stage3d-readout">Stage 1 · Wireframe Mesh</span>
+            </div>
+            <div class="visual-stage" id="stage3d-visual"></div>
+            <p class="muted-copy" id="stage3d-caption">
+              Click each pipeline step on the left to watch a 3D form progress from raw mesh to lit final render.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: 5.3 Colour (Additive vs Subtractive) -->
+      <section class="slide" id="slide-5" aria-labelledby="title-5">
+        <h1 class="slide-title" id="title-5">5.3 <em>Colour</em></h1>
+        <div class="slide-grid">
+          <div class="col-stack">
+            <p class="lead-copy">
+              Digital screens and physical print create color in opposite ways depending on whether light is emitted or reflected.
+            </p>
+            <div class="sticker-card">
+              <h2 class="card-title">Additive Colour (RGB)</h2>
+              <p class="card-desc">
+                Used by monitors and phones. Red, Green, and Blue light combine additively—full intensity produces pure <strong>white</strong>.
+              </p>
+            </div>
+            <div class="sticker-card tint-grape">
+              <h2 class="card-title">Subtractive Colour (CMYK)</h2>
+              <p class="card-desc">
+                Used in printing. Cyan, Magenta, and Yellow inks absorb light from white paper—combining them produces dark <strong>black</strong> (assisted by Key ink).
+              </p>
+            </div>
+          </div>
+
+          <div class="lab-panel">
+            <div class="lab-header">
+              <p class="label-voice">Interactive Colour Mixer</p>
+              <div class="pill-group" role="group" aria-label="Color model selector">
+                <button type="button" class="pill-btn active" id="mode-rgb-btn" onclick="setColorMode('rgb')">RGB (Light)</button>
+                <button type="button" class="pill-btn secondary-active" id="mode-cmyk-btn" onclick="setColorMode('cmyk')">CMYK (Ink)</button>
+              </div>
+            </div>
+            <div class="visual-stage">
+              <canvas id="color-mixer-canvas" class="lab-canvas" width="360" height="165" aria-label="Interactive RGB and CMYK color mixer"></canvas>
+            </div>
+            <div class="control-row">
+              <div class="control-field">
+                <label for="ch1-slider"><span id="ch1-label">Red</span><span id="ch1-val">220</span></label>
+                <input type="range" id="ch1-slider" min="0" max="255" value="220" oninput="updateColorMixer()">
+              </div>
+              <div class="control-field">
+                <label for="ch2-slider"><span id="ch2-label">Green</span><span id="ch2-val">90</span></label>
+                <input type="range" id="ch2-slider" min="0" max="255" value="90" oninput="updateColorMixer()">
+              </div>
+              <div class="control-field">
+                <label for="ch3-slider"><span id="ch3-label">Blue</span><span id="ch3-val">180</span></label>
+                <input type="range" id="ch3-slider" min="0" max="255" value="180" oninput="updateColorMixer()">
+              </div>
+            </div>
+            <div class="color-swatch-bar">
+              <span class="label-voice">Mixed Output</span>
+              <span class="readout-pill" id="color-output-text">RGB(220, 90, 180)</span>
+              <span class="swatch-circle" id="color-output-swatch" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: 5.3 Colour (Colour Depth & Dithering) -->
+      <section class="slide" id="slide-6" aria-labelledby="title-6">
+        <h1 class="slide-title" id="title-6">5.3 <em>Colour</em></h1>
+        <div class="slide-grid">
+          <div class="col-stack">
+            <div class="sticker-card">
+              <h2 class="card-title">Colour Depth &amp; Palettes</h2>
+              <p class="lead-copy">
+                Colour depth is the number of bits used to store each pixel’s color. More bits allow smoother gradients, while fewer bits reduce file size.
+              </p>
+            </div>
+            <div class="card-list">
+              <div class="card-row-item">
+                <span class="item-badge" aria-hidden="true">1b</span>
+                <div>
+                  <h2 class="card-title">Low Bit Depth (1-bit to 8-bit)</h2>
+                  <p class="card-desc">Stores 2 to 256 distinct colors; smooth shades show visible banding.</p>
+                </div>
+              </div>
+              <div class="card-row-item">
+                <span class="item-badge sky" aria-hidden="true">24</span>
+                <div>
+                  <h2 class="card-title">24-bit Colour &amp; Dithering</h2>
+                  <p class="card-desc">Supports 16.7 million colors; dithering blends nearby dots when palettes are limited.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-panel">
+            <div class="lab-header">
+              <p class="label-voice">Bit-Depth Simulator</p>
+              <button type="button" class="pill-btn" id="dither-toggle-btn" onclick="toggleDithering()">Dithering: Off</button>
+            </div>
+            <div class="pill-group" role="group" aria-label="Select bit depth">
+              <button type="button" class="pill-btn" id="depth-btn-1" onclick="setBitDepth(1)">1-bit (2)</button>
+              <button type="button" class="pill-btn" id="depth-btn-4" onclick="setBitDepth(4)">4-bit (16)</button>
+              <button type="button" class="pill-btn" id="depth-btn-8" onclick="setBitDepth(8)">8-bit (256)</button>
+              <button type="button" class="pill-btn active" id="depth-btn-24" onclick="setBitDepth(24)">24-bit (16.7M)</button>
+            </div>
+            <div class="visual-stage">
+              <div class="canvas-box">
+                <canvas id="depth-canvas" class="lab-canvas" width="380" height="200" aria-label="Color bit depth and dithering simulation"></canvas>
+              </div>
+            </div>
+            <div class="lab-header">
+              <span class="readout-pill" id="depth-readout">24-bit · Smooth Continuous Tone</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: 5.4 Image File Format (Compression & Raster Formats) -->
+      <section class="slide" id="slide-7" aria-labelledby="title-7">
+        <h1 class="slide-title" id="title-7">5.4 Image File <em>Format</em></h1>
+        <div class="slide-grid equal">
+          <div class="col-stack">
+            <p class="lead-copy">
+              Raster file formats balance visual quality against file size using either <strong>lossy</strong> or <strong>lossless</strong> compression.
+            </p>
+            <div class="format-grid-3">
+              <div class="format-mini-card">
+                <span class="format-tag">JPEG</span>
+                <h2 class="card-title">Lossy Photos</h2>
+                <p class="card-desc">Shrinks rich photographs effectively; heavy compression adds blocky artifacts.</p>
+              </div>
+              <div class="format-mini-card">
+                <span class="format-tag grape">PNG</span>
+                <h2 class="card-title">Lossless + Alpha</h2>
+                <p class="card-desc">Keeps crisp edges and smooth transparency for UI graphics and screenshots.</p>
+              </div>
+              <div class="format-mini-card">
+                <span class="format-tag sky">GIF</span>
+                <h2 class="card-title">256-Colour Loop</h2>
+                <p class="card-desc">Compact palette ideal for simple icons and short looping animations.</p>
+              </div>
+            </div>
+            <div class="sticker-card well">
+              <p class="card-desc">
+                <strong>Key Trade-off:</strong> Lossy formats discard subtle detail permanently to save space; lossless formats reconstruct every original pixel.
+              </p>
+            </div>
+          </div>
+
+          <div class="lab-panel">
+            <div class="lab-header">
+              <p class="label-voice">Compression Preview</p>
+              <span class="readout-pill" id="format-sim-readout">PNG · Crisp &amp; Lossless</span>
+            </div>
+            <div class="pill-group" role="group" aria-label="Select raster format preview">
+              <button type="button" class="pill-btn active" id="fmt-btn-png" onclick="setFormatPreview('png')">PNG (Lossless)</button>
+              <button type="button" class="pill-btn" id="fmt-btn-jpg-hi" onclick="setFormatPreview('jpg-hi')">JPEG (High)</button>
+              <button type="button" class="pill-btn" id="fmt-btn-jpg-lo" onclick="setFormatPreview('jpg-lo')">JPEG (Heavy)</button>
+              <button type="button" class="pill-btn" id="fmt-btn-gif" onclick="setFormatPreview('gif')">GIF (8-bit)</button>
+            </div>
+            <div class="visual-stage">
+              <div class="canvas-box">
+                <canvas id="format-canvas" class="lab-canvas" width="380" height="205" aria-label="Image compression comparison canvas"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: 5.4 Image File Format (Vector, Print Formats & Chooser) -->
+      <section class="slide" id="slide-8" aria-labelledby="title-8">
+        <h1 class="slide-title" id="title-8">5.4 Image File <em>Format</em></h1>
+        <div class="slide-grid">
+          <div class="col-stack">
+            <p class="lead-copy">
+              Choosing the right format depends on where the graphic lives—interactive screens, web browsers, or professional print.
+            </p>
+            <div class="format-cards-2x2">
+              <div class="format-card highlighted" id="card-fmt-svg">
+                <span class="format-tag">SVG</span>
+                <h2 class="card-title">Web Vector</h2>
+                <p class="card-desc">XML-based paths that stay sharp on any screen density.</p>
+              </div>
+              <div class="format-card" id="card-fmt-jpeg">
+                <span class="format-tag grape">JPEG</span>
+                <h2 class="card-title">Web Photography</h2>
+                <p class="card-desc">Compact lossy storage for detailed real-world photos.</p>
+              </div>
+              <div class="format-card" id="card-fmt-png">
+                <span class="format-tag sky">PNG</span>
+                <h2 class="card-title">Transparent UI</h2>
+                <p class="card-desc">Lossless pixels with clean alpha cutout edges.</p>
+              </div>
+              <div class="format-card" id="card-fmt-tiff">
+                <span class="format-tag tangerine">TIFF / EPS</span>
+                <h2 class="card-title">Print &amp; Archive</h2>
+                <p class="card-desc">High-integrity raster and vector layouts for publishing.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-panel">
+            <div class="lab-header">
+              <p class="label-voice">Scenario Format Matcher</p>
+              <span class="readout-pill" id="scenario-answer-pill">Best Match: SVG</span>
+            </div>
+            <p class="muted-copy">Select a multimedia task to highlight the ideal file format:</p>
+            <div class="card-list">
+              <button type="button" class="card-row-item interactive selected" id="scen-btn-0" onclick="selectScenario(0)">
+                <span class="item-badge" aria-hidden="true">A</span>
+                <div>
+                  <h2 class="card-title">Responsive Company Logo</h2>
+                  <p class="card-desc">Needs crisp edges across phones, laptops, and large monitors.</p>
+                </div>
+              </button>
+              <button type="button" class="card-row-item interactive" id="scen-btn-1" onclick="selectScenario(1)">
+                <span class="item-badge grape" aria-hidden="true">B</span>
+                <div>
+                  <h2 class="card-title">Full-Bleed Travel Photograph</h2>
+                  <p class="card-desc">Contains thousands of natural tones and needs fast page loading.</p>
+                </div>
+              </button>
+              <button type="button" class="card-row-item interactive" id="scen-btn-2" onclick="selectScenario(2)">
+                <span class="item-badge sky" aria-hidden="true">C</span>
+                <div>
+                  <h2 class="card-title">Floating App Badge Cutout</h2>
+                  <p class="card-desc">Requires soft drop transparency over colored backgrounds.</p>
+                </div>
+              </button>
+              <button type="button" class="card-row-item interactive" id="scen-btn-3" onclick="selectScenario(3)">
+                <span class="item-badge tangerine" aria-hidden="true">D</span>
+                <div>
+                  <h2 class="card-title">Print Magazine Master File</h2>
+                  <p class="card-desc">Must preserve archival detail without compression loss.</p>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Simple Bottom Slide Navigation -->
+    <nav class="deck-nav" aria-label="Slide navigation">
+      <button type="button" class="nav-btn secondary" id="prev-slide-btn" onclick="changeSlide(-1)" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        <span>Previous</span>
+      </button>
+
+      <div class="slide-numbers" role="group" aria-label="Jump to slide">
+        <button type="button" class="num-btn active" id="nav-dot-0" onclick="goToSlide(0)" aria-label="Slide 1">1</button>
+        <button type="button" class="num-btn" id="nav-dot-1" onclick="goToSlide(1)" aria-label="Slide 2">2</button>
+        <button type="button" class="num-btn" id="nav-dot-2" onclick="goToSlide(2)" aria-label="Slide 3">3</button>
+        <button type="button" class="num-btn" id="nav-dot-3" onclick="goToSlide(3)" aria-label="Slide 4">4</button>
+        <button type="button" class="num-btn" id="nav-dot-4" onclick="goToSlide(4)" aria-label="Slide 5">5</button>
+        <button type="button" class="num-btn" id="nav-dot-5" onclick="goToSlide(5)" aria-label="Slide 6">6</button>
+        <button type="button" class="num-btn" id="nav-dot-6" onclick="goToSlide(6)" aria-label="Slide 7">7</button>
+        <button type="button" class="num-btn" id="nav-dot-7" onclick="goToSlide(7)" aria-label="Slide 8">8</button>
+        <button type="button" class="num-btn" id="nav-dot-8" onclick="goToSlide(8)" aria-label="Slide 9">9</button>
+      </div>
+      <span class="slide-counter-text" id="mobile-counter">Slide 1 of 9</span>
+
+      <button type="button" class="nav-btn primary" id="next-slide-btn" onclick="changeSlide(1)">
+        <span>Next</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </nav>
+  </main>
+
+  <script>
+    const TOTAL_SLIDES = 9;
+    let currentSlide = 0;
+    let showVectorNodes = false;
+    let colorMode = 'rgb';
+    let currentBitDepth = 24;
+    let ditherEnabled = false;
+    let currentFormatPreview = 'png';
+
+    function getThemeColor(tokenName) {
+      return getComputedStyle(document.documentElement).getPropertyValue(tokenName).trim();
+    }
+
+    /* Navigation */
+    function goToSlide(index) {
+      if (index < 0 || index >= TOTAL_SLIDES) return;
+      const oldSlide = document.getElementById(`slide-${currentSlide}`);
+      const oldDot = document.getElementById(`nav-dot-${currentSlide}`);
+      if (oldSlide) oldSlide.classList.remove('active');
+      if (oldDot) oldDot.classList.remove('active');
+
+      currentSlide = index;
+      const newSlide = document.getElementById(`slide-${currentSlide}`);
+      const newDot = document.getElementById(`nav-dot-${currentSlide}`);
+      if (newSlide) newSlide.classList.add('active');
+      if (newDot) newDot.classList.add('active');
+
+      const prevBtn = document.getElementById('prev-slide-btn');
+      const nextBtn = document.getElementById('next-slide-btn');
+      const mobileCounter = document.getElementById('mobile-counter');
+      if (prevBtn) prevBtn.disabled = currentSlide === 0;
+      if (nextBtn) nextBtn.disabled = currentSlide === TOTAL_SLIDES - 1;
+      if (mobileCounter) mobileCounter.textContent = `Slide ${currentSlide + 1} of ${TOTAL_SLIDES}`;
+    }
+
+    function changeSlide(delta) {
+      goToSlide(currentSlide + delta);
+    }
+
+    document.addEventListener('keydown', function(evt) {
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (tag === 'INPUT') return;
+      if (evt.key === 'ArrowRight') changeSlide(1);
+      if (evt.key === 'ArrowLeft') changeSlide(-1);
+    });
+
+    /* Slide 1: Role Explorer */
+    const graphicRoles = {
+      photo: {
+        heading: `Scene Realism`,
+        caption: `Photographs capture real-world subjects, lighting, and emotion for storytelling.`,
+        svg: `<svg width="110" height="96" viewBox="0 0 110 96" aria-hidden="true">
+          <rect x="4" y="6" width="102" height="84" rx="14" fill="var(--tertiary-container)"/>
+          <circle cx="78" cy="30" r="13" fill="var(--quaternary)"/>
+          <path d="M10 74 L42 36 L66 60 L82 46 L102 74 Z" fill="var(--primary)"/>
+          <path d="M10 74 L35 48 L56 74 Z" fill="var(--secondary)"/>
+        </svg>`
+      },
+      icon: {
+        heading: `Navigation Signals`,
+        caption: `Clean UI icons direct user actions quickly without requiring long labels.`,
+        svg: `<svg width="110" height="96" viewBox="0 0 110 96" aria-hidden="true">
+          <rect x="12" y="14" width="38" height="30" rx="15" fill="var(--primary)"/>
+          <polygon points="27,22 27,36 39,29" fill="var(--on-primary)"/>
+          <rect x="60" y="14" width="38" height="30" rx="15" fill="var(--secondary)"/>
+          <circle cx="79" cy="29" r="7" fill="var(--on-secondary)"/>
+          <rect x="12" y="54" width="86" height="28" rx="14" fill="var(--surface-container)"/>
+          <circle cx="30" cy="68" r="8" fill="var(--tertiary)"/>
+          <rect x="46" y="63" width="40" height="10" rx="5" fill="var(--outline-variant)"/>
+        </svg>`
+      },
+      diagram: {
+        heading: `Structured Clarity`,
+        caption: `Diagrams and charts turn relationships and quantities into clear visual patterns.`,
+        svg: `<svg width="110" height="96" viewBox="0 0 110 96" aria-hidden="true">
+          <rect x="14" y="52" width="18" height="32" rx="9" fill="var(--secondary)"/>
+          <rect x="46" y="26" width="18" height="58" rx="9" fill="var(--primary)"/>
+          <rect x="78" y="38" width="18" height="46" rx="9" fill="var(--tertiary)"/>
+          <path d="M23 42 L55 16 L87 28" fill="none" stroke="var(--on-surface)" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="23" cy="42" r="5" fill="var(--on-surface)"/>
+          <circle cx="55" cy="16" r="5" fill="var(--primary)"/>
+          <circle cx="87" cy="28" r="5" fill="var(--on-surface)"/>
+        </svg>`
+      }
+    };
+
+    function setGraphicRole(roleKey) {
+      const data = graphicRoles[roleKey];
+      if (!data) return;
+      ['photo', 'icon', 'diagram'].forEach(function(key) {
+        const btn = document.getElementById(`role-btn-${key}`);
+        if (btn) btn.classList.toggle('active', key === roleKey);
+      });
+      const visual = document.getElementById('role-visual');
+      const heading = document.getElementById('role-heading');
+      const caption = document.getElementById('role-caption');
+      if (visual) visual.innerHTML = data.svg;
+      if (heading) heading.textContent = data.heading;
+      if (caption) caption.textContent = data.caption;
+    }
+
+    /* Slide 2: Early Stages */
+    const earlyStageData = [
+      {
+        badge: `Step 1 · Visual Sketching`,
+        tip: `Tip: Sketching on paper or wireframes lets you test visual hierarchy in minutes before painting pixels.`,
+        svg: `<svg width="340" height="200" viewBox="0 0 340 200" aria-hidden="true">
+          <rect x="20" y="14" width="300" height="172" rx="18" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="2"/>
+          <rect x="40" y="32" width="120" height="16" rx="8" fill="var(--primary)"/>
+          <rect x="40" y="60" width="150" height="106" rx="12" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="2" stroke-dasharray="6 5"/>
+          <line x1="56" y1="76" x2="174" y2="150" stroke="var(--outline-variant)" stroke-width="2"/>
+          <line x1="174" y1="76" x2="56" y2="150" stroke="var(--outline-variant)" stroke-width="2"/>
+          <rect x="206" y="60" width="94" height="22" rx="11" fill="var(--secondary-container)"/>
+          <rect x="206" y="94" width="94" height="22" rx="11" fill="var(--tertiary-container)"/>
+          <rect x="206" y="128" width="70" height="38" rx="19" fill="var(--primary-container)"/>
+        </svg>`
+      },
+      {
+        badge: `Step 2 · Screen & Folders`,
+        tip: `Tip: Matching your canvas dimensions to the target screen prevents distortion and blurry resizing later.`,
+        svg: `<svg width="340" height="200" viewBox="0 0 340 200" aria-hidden="true">
+          <rect x="28" y="22" width="170" height="122" rx="16" fill="var(--surface-container)" stroke="var(--secondary)" stroke-width="3"/>
+          <rect x="44" y="40" width="138" height="86" rx="10" fill="var(--background)"/>
+          <line x1="44" y1="40" x2="182" y2="126" stroke="var(--primary-container)" stroke-width="2" stroke-dasharray="5 4"/>
+          <path d="M218 42 H296 A12 12 0 0 1 308 54 V84 A12 12 0 0 1 296 96 H218 A12 12 0 0 1 206 84 V54 A12 12 0 0 1 218 42 Z" fill="var(--tertiary-container)"/>
+          <rect x="218" y="54" width="42" height="10" rx="5" fill="var(--tertiary)"/>
+          <rect x="218" y="72" width="74" height="10" rx="5" fill="var(--on-surface-variant)"/>
+          <path d="M218 112 H296 A12 12 0 0 1 308 124 V154 A12 12 0 0 1 296 166 H218 A12 12 0 0 1 206 154 V124 A12 12 0 0 1 218 112 Z" fill="var(--secondary-container)"/>
+          <rect x="218" y="126" width="56" height="10" rx="5" fill="var(--secondary)"/>
+          <rect x="218" y="144" width="66" height="10" rx="5" fill="var(--on-surface-variant)"/>
+        </svg>`
+      },
+      {
+        badge: `Step 3 · Asset Sourcing`,
+        tip: `Tip: Combine original illustrations, clean photography, and properly licensed stock assets to build cohesive scenes.`,
+        svg: `<svg width="340" height="200" viewBox="0 0 340 200" aria-hidden="true">
+          <rect x="26" y="34" width="84" height="130" rx="16" fill="var(--primary-container)"/>
+          <circle cx="68" cy="82" r="24" fill="var(--primary)"/>
+          <rect x="44" y="122" width="48" height="14" rx="7" fill="var(--on-surface)"/>
+          <rect x="128" y="34" width="84" height="130" rx="16" fill="var(--tertiary-container)"/>
+          <polygon points="170,58 194,104 146,104" fill="var(--tertiary)"/>
+          <rect x="146" y="122" width="48" height="14" rx="7" fill="var(--on-surface)"/>
+          <rect x="230" y="34" width="84" height="130" rx="16" fill="var(--secondary-container)"/>
+          <rect x="252" y="62" width="40" height="40" rx="10" fill="var(--secondary)"/>
+          <rect x="248" y="122" width="48" height="14" rx="7" fill="var(--on-surface)"/>
+        </svg>`
+      }
+    ];
+
+    function selectEarlyStage(idx) {
+      const item = earlyStageData[idx];
+      if (!item) return;
+      [0, 1, 2].forEach(function(i) {
+        const btn = document.getElementById(`early-step-${i}`);
+        if (btn) btn.classList.toggle('selected', i === idx);
+      });
+      const badge = document.getElementById('early-badge');
+      const visual = document.getElementById('early-visual-stage');
+      const tip = document.getElementById('early-tip');
+      if (badge) badge.textContent = item.badge;
+      if (visual) visual.innerHTML = item.svg;
+      if (tip) tip.textContent = item.tip;
+    }
+
+    /* Slide 3: Pixel Grid Zoom Lab */
+    function updatePixelZoom(zoomVal) {
+      const zoom = Number(zoomVal) || 1;
+      const valSpan = document.getElementById('pixel-zoom-val');
+      const readout = document.getElementById('pixel-zoom-readout');
+      if (valSpan) valSpan.textContent = `${zoom}×`;
+      if (readout) {
+        readout.textContent = zoom === 1
+          ? `Zoom: 1× (Smooth View)`
+          : `Zoom: ${zoom}× (Pixel Grid Visible)`;
+      }
+
+      const canvas = document.getElementById('pixel-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      /* Draw source scene onto small offscreen canvas */
+      const off = document.createElement('canvas');
+      off.width = w;
+      off.height = h;
+      const octx = off.getContext('2d');
+
+      const skyGrad = octx.createLinearGradient(0, 0, 0, h);
+      skyGrad.addColorStop(0, getThemeColor('--tertiary'));
+      skyGrad.addColorStop(1, getThemeColor('--primary-container'));
+      octx.fillStyle = skyGrad;
+      octx.fillRect(0, 0, w, h);
+
+      octx.fillStyle = getThemeColor('--quaternary');
+      octx.beginPath();
+      octx.arc(w * 0.72, h * 0.34, 34, 0, Math.PI * 2);
+      octx.fill();
+
+      octx.fillStyle = getThemeColor('--secondary');
+      octx.beginPath();
+      octx.moveTo(0, h);
+      octx.lineTo(w * 0.36, h * 0.42);
+      octx.lineTo(w * 0.74, h);
+      octx.closePath();
+      octx.fill();
+
+      octx.fillStyle = getThemeColor('--primary');
+      octx.beginPath();
+      octx.moveTo(w * 0.44, h);
+      octx.lineTo(w * 0.78, h * 0.48);
+      octx.lineTo(w, h * 0.85);
+      octx.lineTo(w, h);
+      octx.closePath();
+      octx.fill();
+
+      const block = zoom === 1 ? 1 : zoom * 3;
+      const cols = Math.ceil(w / block);
+      const rows = Math.ceil(h / block);
+      const imgData = octx.getImageData(0, 0, w, h).data;
+
+      /* Center crop zoom around the peak/sun region */
+      const cx = Math.floor(w * 0.56);
+      const cy = Math.floor(h * 0.46);
+      const halfSpanX = Math.floor((cols / 2));
+      const halfSpanY = Math.floor((rows / 2));
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const sx = zoom === 1 ? c * block : Math.min(w - 1, Math.max(0, cx + (c - halfSpanX) * 2));
+          const sy = zoom === 1 ? r * block : Math.min(h - 1, Math.max(0, cy + (r - halfSpanY) * 2));
+          const idx = (sy * w + sx) * 4;
+          ctx.fillStyle = `rgb(${imgData[idx]}, ${imgData[idx + 1]}, ${imgData[idx + 2]})`;
+          ctx.fillRect(c * block, r * block, block, block);
+        }
+      }
+
+      if (zoom >= 3) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= w; x += block) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        }
+        for (let y = 0; y <= h; y += block) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    /* Slide 4: Bitmap vs Vector Comparison */
+    function renderVectorPreview(scalePercent) {
+      const box = document.getElementById('compare-vector-box');
+      if (!box) return;
+      const scale = scalePercent / 100;
+      const vbSize = 100 / scale;
+      const offset = (100 - vbSize) / 2;
+
+      let nodesSvg = '';
+      if (showVectorNodes) {
+        nodesSvg = `
+          <line x1="50" y1="14" x2="86" y2="78" stroke="var(--on-surface)" stroke-width="${1.2 / scale}" stroke-dasharray="${2.5 / scale}"/>
+          <circle cx="50" cy="14" r="${3.5 / scale}" fill="var(--surface-container-low)" stroke="var(--on-surface)" stroke-width="${1.5 / scale}"/>
+          <circle cx="86" cy="78" r="${3.5 / scale}" fill="var(--surface-container-low)" stroke="var(--on-surface)" stroke-width="${1.5 / scale}"/>
+          <circle cx="14" cy="78" r="${3.5 / scale}" fill="var(--surface-container-low)" stroke="var(--on-surface)" stroke-width="${1.5 / scale}"/>
+          <circle cx="50" cy="54" r="${3.5 / scale}" fill="var(--surface-container-low)" stroke="var(--on-surface)" stroke-width="${1.5 / scale}"/>
+        `;
+      }
+
+      box.innerHTML = `<svg width="150" height="150" viewBox="${offset} ${offset} ${vbSize} ${vbSize}" aria-hidden="true">
+        <path d="M50 14 L86 78 Q50 92 14 78 Z" fill="var(--primary)"/>
+        <circle cx="50" cy="54" r="16" fill="var(--tertiary)"/>
+        ${nodesSvg}
+      </svg>`;
+    }
+
+    function renderBitmapComparison(scalePercent) {
+      const canvas = document.getElementById('compare-bitmap-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const size = 160;
+      ctx.clearRect(0, 0, size, size);
+
+      /* Low-res 36x36 native raster source */
+      const nat = 36;
+      const off = document.createElement('canvas');
+      off.width = nat;
+      off.height = nat;
+      const octx = off.getContext('2d');
+
+      octx.fillStyle = getThemeColor('--primary');
+      octx.beginPath();
+      octx.moveTo(nat * 0.5, nat * 0.14);
+      octx.lineTo(nat * 0.86, nat * 0.78);
+      octx.quadraticCurveTo(nat * 0.5, nat * 0.92, nat * 0.14, nat * 0.78);
+      octx.closePath();
+      octx.fill();
+
+      octx.fillStyle = getThemeColor('--tertiary');
+      octx.beginPath();
+      octx.arc(nat * 0.5, nat * 0.54, nat * 0.16, 0, Math.PI * 2);
+      octx.fill();
+
+      ctx.imageSmoothingEnabled = false;
+      const scale = scalePercent / 100;
+      const drawSize = size * scale;
+      const pos = (size - drawSize) / 2;
+      ctx.drawImage(off, pos, pos, drawSize, drawSize);
+    }
+
+    function updateVectorComparison(val) {
+      const pct = Number(val) || 100;
+      const lbl = document.getElementById('vector-scale-val');
+      if (lbl) lbl.textContent = `${pct}%`;
+      renderBitmapComparison(pct);
+      renderVectorPreview(pct);
+    }
+
+    function toggleVectorNodes() {
+      showVectorNodes = !showVectorNodes;
+      const btn = document.getElementById('vector-nodes-btn');
+      if (btn) {
+        btn.classList.toggle('active', showVectorNodes);
+        btn.textContent = showVectorNodes ? `Hide Anchor Nodes` : `Show Anchor Nodes`;
+      }
+      const slider = document.getElementById('vector-scale-slider');
+      renderVectorPreview(slider ? Number(slider.value) : 100);
+    }
+
+    /* Slide 5: 3D Pipeline */
+    const stages3D = [
+      {
+        readout: `Stage 1 · Wireframe Mesh`,
+        caption: `Wireframe geometry defines vertices and edges in 3D space without surface fill.`,
+        svg: `<svg width="260" height="220" viewBox="0 0 260 220" aria-hidden="true">
+          <polygon points="130,26 212,72 130,118 48,72" fill="none" stroke="var(--primary)" stroke-width="2.5"/>
+          <polygon points="48,72 130,118 130,196 48,150" fill="none" stroke="var(--secondary)" stroke-width="2.5"/>
+          <polygon points="212,72 212,150 130,196 130,118" fill="none" stroke="var(--tertiary)" stroke-width="2.5"/>
+          <line x1="48" y1="72" x2="212" y2="72" stroke="var(--outline-variant)" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <line x1="130" y1="26" x2="130" y2="118" stroke="var(--outline-variant)" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <circle cx="130" cy="26" r="4.5" fill="var(--primary)"/>
+          <circle cx="212" cy="72" r="4.5" fill="var(--primary)"/>
+          <circle cx="48" cy="72" r="4.5" fill="var(--primary)"/>
+          <circle cx="130" cy="118" r="4.5" fill="var(--primary)"/>
+          <circle cx="130" cy="196" r="4.5" fill="var(--secondary)"/>
+        </svg>`
+      },
+      {
+        readout: `Stage 2 · Surface Texturing`,
+        caption: `Material colors and surface patterns wrap across each polygon face.`,
+        svg: `<svg width="260" height="220" viewBox="0 0 260 220" aria-hidden="true">
+          <defs>
+            <pattern id="checker3d" width="16" height="16" patternUnits="userSpaceOnUse">
+              <rect width="8" height="8" fill="var(--primary-container)"/>
+              <rect x="8" y="8" width="8" height="8" fill="var(--primary-container)"/>
+            </pattern>
+          </defs>
+          <polygon points="130,26 212,72 130,118 48,72" fill="var(--primary-container)" stroke="var(--on-surface)" stroke-width="2"/>
+          <polygon points="130,26 212,72 130,118 48,72" fill="url(#checker3d)" opacity="0.6"/>
+          <polygon points="48,72 130,118 130,196 48,150" fill="var(--secondary-container)" stroke="var(--on-surface)" stroke-width="2"/>
+          <polygon points="212,72 212,150 130,196 130,118" fill="var(--tertiary-container)" stroke="var(--on-surface)" stroke-width="2"/>
+          <circle cx="89" cy="134" r="14" fill="var(--secondary)"/>
+          <circle cx="171" cy="134" r="14" fill="var(--tertiary)"/>
+        </svg>`
+      },
+      {
+        readout: `Stage 3 · Lighting & Render`,
+        caption: `Virtual lighting calculates highlights, directional shading, and cast ground shadows.`,
+        svg: `<svg width="260" height="220" viewBox="0 0 260 220" aria-hidden="true">
+          <circle cx="52" cy="36" r="14" fill="var(--quaternary)"/>
+          <line x1="70" y1="44" x2="96" y2="56" stroke="var(--quaternary)" stroke-width="2.5" stroke-linecap="round"/>
+          <ellipse cx="145" cy="196" rx="76" ry="14" fill="var(--outline-variant)" opacity="0.7"/>
+          <polygon points="130,26 212,72 130,118 48,72" fill="var(--primary-container)"/>
+          <polygon points="48,72 130,118 130,196 48,150" fill="var(--primary)"/>
+          <polygon points="212,72 212,150 130,196 130,118" fill="var(--on-surface)"/>
+          <polygon points="130,26 172,50 130,74 88,50" fill="var(--surface-container-low)" opacity="0.45"/>
+        </svg>`
+      }
+    ];
+
+    function setStage3D(idx) {
+      const stage = stages3D[idx];
+      if (!stage) return;
+      [0, 1, 2].forEach(function(i) {
+        const btn = document.getElementById(`stage3d-btn-${i}`);
+        if (btn) btn.classList.toggle('selected', i === idx);
+      });
+      const readout = document.getElementById('stage3d-readout');
+      const visual = document.getElementById('stage3d-visual');
+      const caption = document.getElementById('stage3d-caption');
+      if (readout) readout.textContent = stage.readout;
+      if (visual) visual.innerHTML = stage.svg;
+      if (caption) caption.textContent = stage.caption;
+    }
+
+    /* Slide 6: RGB vs CMYK Color Mixer */
+    function setColorMode(mode) {
+      colorMode = mode;
+      const rgbBtn = document.getElementById('mode-rgb-btn');
+      const cmykBtn = document.getElementById('mode-cmyk-btn');
+      if (rgbBtn) rgbBtn.classList.toggle('active', mode === 'rgb');
+      if (cmykBtn) cmykBtn.classList.toggle('active', mode === 'cmyk');
+
+      const l1 = document.getElementById('ch1-label');
+      const l2 = document.getElementById('ch2-label');
+      const l3 = document.getElementById('ch3-label');
+      const s1 = document.getElementById('ch1-slider');
+      const s2 = document.getElementById('ch2-slider');
+      const s3 = document.getElementById('ch3-slider');
+
+      if (mode === 'rgb') {
+        if (l1) l1.textContent = `Red`;
+        if (l2) l2.textContent = `Green`;
+        if (l3) l3.textContent = `Blue`;
+        if (s1 && s2 && s3) {
+          s1.max = 255; s2.max = 255; s3.max = 255;
+          s1.value = 220; s2.value = 90; s3.value = 180;
+        }
+      } else {
+        if (l1) l1.textContent = `Cyan %`;
+        if (l2) l2.textContent = `Magenta %`;
+        if (l3) l3.textContent = `Yellow %`;
+        if (s1 && s2 && s3) {
+          s1.max = 100; s2.max = 100; s3.max = 100;
+          s1.value = 75; s2.value = 35; s3.value = 10;
+        }
+      }
+      updateColorMixer();
+    }
+
+    function updateColorMixer() {
+      const s1 = document.getElementById('ch1-slider');
+      const s2 = document.getElementById('ch2-slider');
+      const s3 = document.getElementById('ch3-slider');
+      const v1 = Number(s1 ? s1.value : 0);
+      const v2 = Number(s2 ? s2.value : 0);
+      const v3 = Number(s3 ? s3.value : 0);
+
+      const d1 = document.getElementById('ch1-val');
+      const d2 = document.getElementById('ch2-val');
+      const d3 = document.getElementById('ch3-val');
+      if (d1) d1.textContent = colorMode === 'rgb' ? `${v1}` : `${v1}%`;
+      if (d2) d2.textContent = colorMode === 'rgb' ? `${v2}` : `${v2}%`;
+      if (d3) d3.textContent = colorMode === 'rgb' ? `${v3}` : `${v3}%`;
+
+      let r = v1, g = v2, b = v3;
+      if (colorMode === 'cmyk') {
+        r = Math.round(255 * (1 - v1 / 100));
+        g = Math.round(255 * (1 - v2 / 100));
+        b = Math.round(255 * (1 - v3 / 100));
+      }
+
+      const outText = document.getElementById('color-output-text');
+      const swatch = document.getElementById('color-output-swatch');
+      if (outText) {
+        outText.textContent = colorMode === 'rgb'
+          ? `RGB(${r}, ${g}, ${b})`
+          : `CMY(${v1}%, ${v2}%, ${v3}%)`;
+      }
+      if (swatch) swatch.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+
+      const canvas = document.getElementById('color-mixer-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (colorMode === 'rgb') {
+        ctx.fillStyle = getThemeColor('--canvas-dark');
+        ctx.fillRect(0, 0, w, h);
+        ctx.globalCompositeOperation = 'lighter';
+
+        ctx.fillStyle = `rgb(${v1}, 0, 0)`;
+        ctx.beginPath();
+        ctx.arc(w * 0.42, h * 0.39, 46, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgb(0, ${v2}, 0)`;
+        ctx.beginPath();
+        ctx.arc(w * 0.58, h * 0.39, 46, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgb(0, 0, ${v3})`;
+        ctx.beginPath();
+        ctx.arc(w * 0.50, h * 0.63, 46, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+      } else {
+        ctx.fillStyle = getThemeColor('--surface-container-low');
+        ctx.fillRect(0, 0, w, h);
+        ctx.globalCompositeOperation = 'multiply';
+
+        const cR = Math.round(255 * (1 - v1 / 100));
+        ctx.fillStyle = `rgb(${cR}, 255, 255)`;
+        ctx.beginPath();
+        ctx.arc(w * 0.42, h * 0.39, 46, 0, Math.PI * 2);
+        ctx.fill();
+
+        const mG = Math.round(255 * (1 - v2 / 100));
+        ctx.fillStyle = `rgb(255, ${mG}, 255)`;
+        ctx.beginPath();
+        ctx.arc(w * 0.58, h * 0.39, 46, 0, Math.PI * 2);
+        ctx.fill();
+
+        const yB = Math.round(255 * (1 - v3 / 100));
+        ctx.fillStyle = `rgb(255, 255, ${yB})`;
+        ctx.beginPath();
+        ctx.arc(w * 0.50, h * 0.63, 46, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    }
+
+    /* Slide 7: Bit Depth & Dithering Simulator */
+    function setBitDepth(bits) {
+      currentBitDepth = bits;
+      [1, 4, 8, 24].forEach(function(b) {
+        const btn = document.getElementById(`depth-btn-${b}`);
+        if (btn) btn.classList.toggle('active', b === bits);
+      });
+      renderBitDepthCanvas();
+    }
+
+    function toggleDithering() {
+      ditherEnabled = !ditherEnabled;
+      const btn = document.getElementById('dither-toggle-btn');
+      if (btn) {
+        btn.classList.toggle('active', ditherEnabled);
+        btn.textContent = ditherEnabled ? `Dithering: On` : `Dithering: Off`;
+      }
+      renderBitDepthCanvas();
+    }
+
+    function renderBitDepthCanvas() {
+      const canvas = document.getElementById('depth-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      /* Draw smooth continuous-tone scene first */
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, getThemeColor('--tertiary'));
+      grad.addColorStop(0.5, getThemeColor('--primary-container'));
+      grad.addColorStop(1, getThemeColor('--quaternary-container'));
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      const sphereGrad = ctx.createRadialGradient(w * 0.44, h * 0.40, 8, w * 0.5, h * 0.5, 72);
+      sphereGrad.addColorStop(0, getThemeColor('--surface-container-low'));
+      sphereGrad.addColorStop(0.45, getThemeColor('--primary'));
+      sphereGrad.addColorStop(1, getThemeColor('--on-surface'));
+      ctx.fillStyle = sphereGrad;
+      ctx.beginPath();
+      ctx.arc(w * 0.5, h * 0.5, 68, 0, Math.PI * 2);
+      ctx.fill();
+
+      const readout = document.getElementById('depth-readout');
+      if (currentBitDepth === 24) {
+        if (readout) readout.textContent = `24-bit · Smooth Continuous Tone`;
+        return;
+      }
+
+      const img = ctx.getImageData(0, 0, w, h);
+      const data = img.data;
+
+      /* Ordered 4x4 Bayer matrix for dithering */
+      const bayer = [
+        [0, 8, 2, 10],
+        [12, 4, 14, 6],
+        [3, 11, 1, 9],
+        [15, 7, 13, 5]
+      ];
+
+      let levels = 2;
+      if (currentBitDepth === 4) levels = 3;
+      if (currentBitDepth === 8) levels = 6;
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          const threshold = ditherEnabled ? ((bayer[y % 4][x % 4] / 16) - 0.5) : 0;
+
+          if (currentBitDepth === 1) {
+            const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
+            const out = (lum + threshold * 0.85) > 0.52 ? 255 : 46;
+            data[i] = out === 255 ? 254 : 46;
+            data[i + 1] = out === 255 ? 247 : 26;
+            data[i + 2] = out === 255 ? 255 : 40;
+          } else {
+            const step = 255 / (levels - 1);
+            for (let ch = 0; ch < 3; ch++) {
+              const val = data[i + ch] + threshold * step * 0.9;
+              const clamped = Math.max(0, Math.min(255, val));
+              data[i + ch] = Math.round(clamped / step) * step;
+            }
+          }
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+
+      if (readout) {
+        const labelMap = {
+          1: `1-bit (2 Colours)`,
+          4: `4-bit (16 Colours)`,
+          8: `8-bit (256 Colours)`
+        };
+        readout.textContent = `${labelMap[currentBitDepth]} · ${ditherEnabled ? 'Dithered' : 'Banding Visible'}`;
+      }
+    }
+
+    /* Slide 8: Image File Format Compression Preview */
+    function setFormatPreview(mode) {
+      currentFormatPreview = mode;
+      ['png', 'jpg-hi', 'jpg-lo', 'gif'].forEach(function(m) {
+        const btn = document.getElementById(`fmt-btn-${m}`);
+        if (btn) btn.classList.toggle('active', m === mode);
+      });
+
+      const readout = document.getElementById('format-sim-readout');
+      const labels = {
+        'png': `PNG · Crisp & Lossless`,
+        'jpg-hi': `JPEG High · Smooth Photo, Slight Edge Softness`,
+        'jpg-lo': `JPEG Heavy · Blocky 8×8 Compression Artifacts`,
+        'gif': `GIF · 256-Colour Palette Banding`
+      };
+      if (readout) readout.textContent = labels[mode] || '';
+
+      const canvas = document.getElementById('format-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      /* Draw crisp test graphic + gradient */
+      const grad = ctx.createLinearGradient(0, 0, w, 0);
+      grad.addColorStop(0, getThemeColor('--tertiary'));
+      grad.addColorStop(1, getThemeColor('--primary-container'));
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = getThemeColor('--surface-container-low');
+      const rx = 28, ry = 34, rw = w - 56, rh = h - 68, rr = 20;
+      ctx.beginPath();
+      ctx.moveTo(rx + rr, ry);
+      ctx.lineTo(rx + rw - rr, ry);
+      ctx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + rr);
+      ctx.lineTo(rx + rw, ry + rh - rr);
+      ctx.quadraticCurveTo(rx + rw, ry + rh, rx + rw - rr, ry + rh);
+      ctx.lineTo(rx + rr, ry + rh);
+      ctx.quadraticCurveTo(rx, ry + rh, rx, ry + rh - rr);
+      ctx.lineTo(rx, ry + rr);
+      ctx.quadraticCurveTo(rx, ry, rx + rr, ry);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = getThemeColor('--primary');
+      ctx.beginPath();
+      ctx.arc(92, h / 2, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = getThemeColor('--on-surface');
+      ctx.font = '800 32px DM Sans, sans-serif';
+      ctx.fillText('Aa Graphic', 146, h / 2 + 11);
+
+      if (mode === 'png') return;
+
+      const img = ctx.getImageData(0, 0, w, h);
+      const data = img.data;
+
+      if (mode === 'jpg-hi' || mode === 'jpg-lo') {
+        const blockSize = mode === 'jpg-lo' ? 10 : 4;
+        const quant = mode === 'jpg-lo' ? 54 : 18;
+        for (let by = 0; by < h; by += blockSize) {
+          for (let bx = 0; bx < w; bx += blockSize) {
+            let rSum = 0, gSum = 0, bSum = 0, cnt = 0;
+            for (let y = by; y < Math.min(h, by + blockSize); y++) {
+              for (let x = bx; x < Math.min(w, bx + blockSize); x++) {
+                const idx = (y * w + x) * 4;
+                rSum += data[idx];
+                gSum += data[idx + 1];
+                bSum += data[idx + 2];
+                cnt++;
+              }
+            }
+            const rAvg = Math.round((rSum / cnt) / quant) * quant;
+            const gAvg = Math.round((gSum / cnt) / quant) * quant;
+            const bAvg = Math.round((bSum / cnt) / quant) * quant;
+
+            for (let y = by; y < Math.min(h, by + blockSize); y++) {
+              for (let x = bx; x < Math.min(w, bx + blockSize); x++) {
+                const idx = (y * w + x) * 4;
+                const blend = mode === 'jpg-lo' ? 0.72 : 0.25;
+                data[idx] = Math.round(data[idx] * (1 - blend) + rAvg * blend);
+                data[idx + 1] = Math.round(data[idx + 1] * (1 - blend) + gAvg * blend);
+                data[idx + 2] = Math.round(data[idx + 2] * (1 - blend) + bAvg * blend);
+              }
+            }
+          }
+        }
+      } else if (mode === 'gif') {
+        const step = 64;
+        for (let i = 0; i < data.length; i += 4) {
+          data[i] = Math.round(data[i] / step) * step;
+          data[i + 1] = Math.round(data[i + 1] / step) * step;
+          data[i + 2] = Math.round(data[i + 2] / step) * step;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    /* Slide 9: Format Scenario Matcher */
+    const scenarios = [
+      { target: 'svg', label: `Best Match: SVG` },
+      { target: 'jpeg', label: `Best Match: JPEG` },
+      { target: 'png', label: `Best Match: PNG` },
+      { target: 'tiff', label: `Best Match: TIFF / EPS` }
+    ];
+
+    function selectScenario(idx) {
+      const s = scenarios[idx];
+      if (!s) return;
+      [0, 1, 2, 3].forEach(function(i) {
+        const btn = document.getElementById(`scen-btn-${i}`);
+        if (btn) btn.classList.toggle('selected', i === idx);
+      });
+      ['svg', 'jpeg', 'png', 'tiff'].forEach(function(fmt) {
+        const card = document.getElementById(`card-fmt-${fmt}`);
+        if (card) card.classList.toggle('highlighted', fmt === s.target);
+      });
+      const pill = document.getElementById('scenario-answer-pill');
+      if (pill) pill.textContent = s.label;
+    }
+
+    /* Initialize interactive visuals */
+    setGraphicRole('photo');
+    selectEarlyStage(0);
+    updatePixelZoom(1);
+    updateVectorComparison(100);
+    setStage3D(0);
+    updateColorMixer();
+    renderBitDepthCanvas();
+    setFormatPreview('png');
+    selectScenario(0);
+  </script>
+</body>
+</html>
